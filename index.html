@@ -8,9 +8,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="СтудКалендарь">
+    <meta name="apple-mobile-web-app-title" content="СтудХаб">
     
-    <title>СтудКалендарь</title>
+    <title>СтудКалендарь & WordFlow</title>
     <!-- Иконка приложения для экрана «Домой» -->
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Cpath d='M256 128L96 208l160 80 130.9-65.5V336h32V208L256 128zm0 195.8l-112-56v68.2c0 35.3 50.1 64 112 64s112-28.7 112-64v-68.2l-112 56z' fill='%23ffffff'/%3E%3C/svg%3E">
     <link id="pwa-manifest-link" rel="manifest">
@@ -32,10 +32,9 @@
             overscroll-behavior-y: none;
             user-select: none;
         }
-        input, select {
+        input, select, textarea {
             user-select: text;
         }
-        /* Скрытие полосы прокрутки для горизонтального скролла дней */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -43,7 +42,6 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* Анимация выезда нижнего модального окна (Bottom Sheet) */
         @keyframes slideUp {
             from { transform: translateY(100%); }
             to { transform: translateY(0); }
@@ -51,51 +49,81 @@
         .animate-sheet {
             animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+        /* 3D переворот карточки слова */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex justify-center">
 
-    <!-- Контейнер мобильного приложения (центрирован на десктопе как телефон, на смартфоне — на весь экран) -->
+    <!-- Контейнер мобильного приложения -->
     <div class="w-full max-w-md bg-slate-50 dark:bg-slate-900 min-h-screen sm:min-h-[844px] sm:my-4 sm:rounded-[2.5rem] sm:shadow-2xl sm:border-[6px] sm:border-slate-800 relative flex flex-col overflow-hidden">
 
         <!-- Всплывающие уведомления (Toasts) -->
         <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none" style="padding-top: var(--safe-top);"></div>
 
-        <!-- Экран загрузки / авто-входа -->
+        <!-- ЭКРАН ЗАГРУЗКИ / АВТО-ВХОДА -->
         <div id="loading-screen" class="absolute inset-0 bg-slate-50 dark:bg-slate-900 z-50 flex flex-col items-center justify-center p-6">
             <div class="w-16 h-16 rounded-3xl bg-indigo-600 text-white flex items-center justify-center shadow-xl shadow-indigo-600/30 mb-5 animate-bounce">
                 <i data-lucide="graduation-cap" class="w-9 h-9"></i>
             </div>
             <div class="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-3"></div>
-            <p class="text-sm font-medium text-slate-500 dark:text-slate-400" id="loading-text">Проверка сессии устройства...</p>
+            <p class="text-sm font-medium text-slate-500 dark:text-slate-400" id="loading-text">Синхронизация единого аккаунта...</p>
         </div>
 
         <!-- ЭКРАН АВТОРИЗАЦИИ / РЕГИСТРАЦИИ -->
-        <div id="auth-screen" class="hidden flex-1 flex flex-col justify-center p-6" style="padding-top: calc(1.5rem + var(--safe-top));">
+        <div id="auth-screen" class="hidden flex-1 flex flex-col justify-center p-6 overflow-y-auto" style="padding-top: calc(1.5rem + var(--safe-top));">
             <div class="w-16 h-16 rounded-3xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30 mx-auto mb-4">
                 <i data-lucide="graduation-cap" class="w-9 h-9"></i>
             </div>
-            <h1 class="text-2xl font-extrabold text-center tracking-tight mb-1">СтудКалендарь</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 text-center mb-6">Твоё расписание и пуш-напоминания в телефоне</p>
+            <h1 class="text-2xl font-extrabold text-center tracking-tight mb-1">СтудКалендарь & WordFlow</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 text-center mb-6">Единый аккаунт для расписания и изучения слов</p>
 
             <!-- Переключатель Вход / Регистрация -->
-            <div class="grid grid-cols-2 gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-2xl mb-6">
+            <div class="grid grid-cols-2 gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-2xl mb-5">
                 <button type="button" id="tab-login" class="py-2.5 text-sm font-semibold rounded-xl bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400 transition-all">Вход</button>
                 <button type="button" id="tab-register" class="py-2.5 text-sm font-semibold rounded-xl text-slate-600 dark:text-slate-400 transition-all">Регистрация</button>
             </div>
 
-            <form id="auth-form" class="space-y-4">
+            <form id="auth-form" class="space-y-3.5">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Логин студента</label>
-                    <input type="text" id="auth-username" required placeholder="Например: alex_2026" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Логин (для входа)</label>
+                    <input type="text" id="auth-username" required placeholder="Например: alex_2026 или admin" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all">
+                </div>
+                <div id="register-name-wrap" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Отображаемое имя</label>
+                    <input type="text" id="auth-displayname" placeholder="Например: Алексей" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Пароль</label>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Пароль</label>
                     <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all">
                 </div>
-                <div id="register-extra" class="hidden">
-                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Учебная группа</label>
-                    <input type="text" id="auth-group" placeholder="Например: ИС-31" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all">
+                <div id="register-extra" class="hidden grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Группа</label>
+                        <input type="text" id="auth-group" placeholder="ИС-31" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Уровень языка</label>
+                        <select id="auth-level" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all">
+                            <option value="English • B1">English B1</option>
+                            <option value="English • A2">English A2</option>
+                            <option value="English • B2">English B2</option>
+                            <option value="English • IT">English IT</option>
+                        </select>
+                    </div>
                 </div>
 
                 <label class="flex items-center gap-2.5 cursor-pointer py-1">
@@ -104,55 +132,57 @@
                 </label>
 
                 <button type="submit" id="auth-submit-btn" class="w-full py-3.5 px-4 bg-indigo-600 active:scale-[0.98] text-white font-semibold rounded-2xl shadow-lg shadow-indigo-600/25 transition-all flex items-center justify-center gap-2 text-sm">
-                    <span>Войти в приложение</span>
+                    <span>Войти в единый аккаунт</span>
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
             </form>
-
-            <div class="mt-8 text-center">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/60 dark:bg-slate-800 text-[11px] font-mono text-slate-500">
-                    <i data-lucide="smartphone" class="w-3 h-3"></i>
-                    <span id="device-id-preview">ID устройства...</span>
-                </span>
-            </div>
         </div>
 
-        <!-- ОСНОВНОЙ ИНТЕРФЕЙС МОБИЛЬНОГО ПРИЛОЖЕНИЯ -->
+        <!-- ОСНОВНОЙ ИНТЕРФЕЙС ПРИЛОЖЕНИЯ -->
         <div id="app-screen" class="hidden flex-1 flex flex-col h-full overflow-hidden">
 
-            <!-- Верхняя мобильная шапка (App Bar) -->
-            <header class="px-5 pt-4 pb-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between shrink-0 z-10" style="padding-top: calc(0.85rem + var(--safe-top));">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-lg tracking-tight" id="header-title">Расписание</h1>
-                        <span id="user-group-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-semibold">Группа</span>
+            <!-- Верхняя мобильная шапка (App Bar) с кнопкой переключения между приложениями -->
+            <header class="px-4 pt-3 pb-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0 z-10" style="padding-top: calc(0.75rem + var(--safe-top));">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-extrabold text-base tracking-tight truncate" id="header-title">СтудКалендарь</h1>
+                        <span id="header-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-bold shrink-0">Группа</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400" id="header-subtitle">Сегодня</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate" id="header-subtitle">Сегодня</p>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <!-- Кнопка быстрого сохранения/закрепления -->
-                    <button type="button" id="btn-pin-schedule" class="px-3 py-1.5 rounded-xl bg-indigo-600 active:scale-95 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition-all">
-                        <i data-lucide="pin" class="w-3.5 h-3.5"></i>
-                        <span id="pin-btn-label">Закреплено</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- КНОПКА ПЕРЕХОДА МЕЖДУ ПРИЛОЖЕНИЯМИ -->
+                    <button type="button" id="btn-switch-app" class="px-2.5 py-1.5 rounded-xl bg-violet-100 hover:bg-violet-200 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all" title="Переключить приложение">
+                        <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                        <span id="switch-app-label">WordFlow</span>
+                    </button>
+
+                    <!-- Кнопка синхронизации в облако -->
+                    <button type="button" id="btn-sync-cloud" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 active:scale-95 text-white text-xs font-semibold shadow-sm flex items-center gap-1 transition-all">
+                        <i data-lucide="cloud-check" class="w-3.5 h-3.5"></i>
+                        <span id="sync-btn-label" class="hidden xs:inline">В облаке</span>
                     </button>
                 </div>
             </header>
 
-            <!-- ОБЛАСТЬ КОНТЕНТА ВКЛАДОК (Скроллируемая) -->
+            <!-- ОБЛАСТЬ КОНТЕНТА ВКЛАДОК -->
             <div class="flex-1 overflow-y-auto pb-24">
 
-                <!-- ВКЛАДКА 1: РАСПИСАНИЕ -->
-                <div id="view-schedule" class="p-4 space-y-4">
-                    
-                    <!-- Виджет следующей пары (Live Card) -->
-                    <div id="next-lesson-widget" class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-3xl p-4 text-white shadow-lg shadow-indigo-600/20 relative overflow-hidden">
+                <!-- ========================================================= -->
+                <!-- ПРИЛОЖЕНИЕ 1: СТУДКАЛЕНДАРЬ (ОСНОВНОЕ ПО УМОЛЧАНИЮ)        -->
+                <!-- ========================================================= -->
+
+                <!-- ВКЛАДКА КАЛЕНДАРЯ 1: РАСПИСАНИЕ -->
+                <div id="view-cal-schedule" class="p-4 space-y-4">
+                    <!-- Виджет следующей пары -->
+                    <div class="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-3xl p-4 text-white shadow-lg shadow-indigo-600/20 relative overflow-hidden">
                         <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-sm" id="widget-badge">Ближайшая пара</span>
-                            <span class="text-xs font-mono font-bold" id="widget-time">--:--</span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-sm" id="cal-widget-badge">Ближайшая пара</span>
+                            <span class="text-xs font-mono font-bold" id="cal-widget-time">--:--</span>
                         </div>
-                        <h2 class="font-bold text-base leading-snug mb-1" id="widget-subject">Загрузка расписания...</h2>
-                        <div class="flex items-center gap-3 text-xs text-indigo-100" id="widget-details">
+                        <h2 class="font-bold text-base leading-snug mb-1" id="cal-widget-subject">Загрузка расписания...</h2>
+                        <div class="flex items-center gap-3 text-xs text-indigo-100" id="cal-widget-details">
                             <span>Проверяем график на сегодня</span>
                         </div>
                     </div>
@@ -188,38 +218,38 @@
                     <div id="mobile-lessons-list" class="space-y-3"></div>
                 </div>
 
-                <!-- ВКЛАДКА 2: УВЕДОМЛЕНИЯ -->
-                <div id="view-notifications" class="hidden p-4 space-y-4">
+                <!-- ВКЛАДКА КАЛЕНДАРЯ 2: ПУШИ РАСПИСАНИЯ -->
+                <div id="view-cal-notifications" class="hidden p-4 space-y-4">
                     <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-4">
                         <div class="flex items-center gap-3">
                             <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                                 <i data-lucide="bell-ring" class="w-6 h-6"></i>
                             </div>
                             <div>
-                                <h2 class="font-bold text-base">Пуш-уведомления</h2>
+                                <h2 class="font-bold text-base">Пуш-уведомления о парах</h2>
                                 <p class="text-xs text-slate-500 dark:text-slate-400">Напоминания о предмете и кабинете</p>
                             </div>
                         </div>
 
                         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 flex items-center justify-between">
                             <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Статус в телефоне:</span>
-                            <span id="notif-permission-badge" class="text-xs px-2.5 py-1 rounded-full font-semibold bg-slate-200 text-slate-700">Проверка...</span>
+                            <span id="cal-notif-badge" class="text-xs px-2.5 py-1 rounded-full font-semibold bg-slate-200 text-slate-700">Проверка...</span>
                         </div>
 
                         <div class="flex items-center justify-between py-2 border-y border-slate-100 dark:border-slate-700/60">
                             <div>
-                                <p class="text-sm font-semibold">Включить пуш-напоминания</p>
-                                <p class="text-[11px] text-slate-500">Присылать уведомление перед началом</p>
+                                <p class="text-sm font-semibold">Включить пуши расписания</p>
+                                <p class="text-[11px] text-slate-500">Предупреждать перед началом пары</p>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="notif-enabled-checkbox" class="sr-only peer">
-                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                                <input type="checkbox" id="cal-notif-checkbox" class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-200 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
                             </label>
                         </div>
 
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">За сколько минут предупреждать</label>
-                            <select id="notif-lead-time" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                            <select id="cal-notif-lead-time" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
                                 <option value="5">За 5 минут до пары</option>
                                 <option value="10" selected>За 10 минут до пары</option>
                                 <option value="15">За 15 минут до пары</option>
@@ -227,118 +257,256 @@
                             </select>
                         </div>
 
-                        <button type="button" id="btn-test-notif" class="w-full py-3 rounded-2xl bg-indigo-600 active:scale-[0.98] text-white text-sm font-semibold shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all">
+                        <button type="button" id="btn-test-cal-notif" class="w-full py-3 rounded-2xl bg-indigo-600 active:scale-[0.98] text-white text-sm font-semibold shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all">
                             <i data-lucide="send" class="w-4 h-4"></i>
-                            <span>Отправить тестовый пуш сейчас</span>
-                        </button>
-                    </div>
-
-                    <!-- Карточка установки на главный экран (PWA) -->
-                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                                <i data-lucide="smartphone" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-sm">Установка на телефон</h3>
-                                <p class="text-[11px] text-slate-500">Работает как отдельное приложение</p>
-                            </div>
-                        </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                            Нажмите в меню браузера <strong>«На экран Домой»</strong> (iOS Safari) или <strong>«Установить приложение»</strong> (Android Chrome), чтобы открывать календарь с рабочего стола без адресной строки.
-                        </p>
-                        <button type="button" id="btn-install-pwa" class="hidden w-full py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-semibold">
-                            Установить приложение на телефон
+                            <span>Тестовый пуш о паре</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- ВКЛАДКА 3: ПРОФИЛЬ, ФАЙЛЫ И УСТРОЙСТВА -->
-                <div id="view-profile" class="hidden p-4 space-y-4">
-                    
-                    <!-- Карточка студента -->
-                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 flex items-center gap-4">
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-xl font-extrabold shadow-md" id="profile-avatar">
-                            С
+                <!-- ========================================================= -->
+                <!-- ПРИЛОЖЕНИЕ 2: WORDFLOW (СЛОВАРЬ, ТРЕНАЖЁР, ПУШ-СЛОВА)     -->
+                <!-- ========================================================= -->
+
+                <!-- ВКЛАДКА WORDFLOW 1: СЛОВАРЬ -->
+                <div id="view-wf-dictionary" class="hidden p-4 space-y-4">
+                    <!-- Виджет прогресса дня -->
+                    <div class="bg-gradient-to-br from-violet-600 to-indigo-600 rounded-3xl p-4 text-white shadow-lg shadow-violet-600/20 relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full backdrop-blur-sm" id="wf-widget-badge">Цель дня</span>
+                            <span class="text-xs font-mono font-bold" id="wf-widget-fraction">0 / 10 слов</span>
                         </div>
-                        <div class="flex-1 min-w-0">
-                            <h2 class="font-bold text-lg truncate" id="profile-username">Студент</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400" id="profile-group">Группа</p>
-                            <span class="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">
-                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                                <span>Аккаунт закреплён за телефоном</span>
-                            </span>
+                        <h2 class="font-bold text-base leading-snug mb-2" id="wf-widget-headline">Готовы к новой порции слов?</h2>
+                        <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden mb-3">
+                            <div id="wf-widget-bar" class="h-full bg-white rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-indigo-100">
+                            <span id="wf-widget-mastered">Выучено всего: 0</span>
+                            <button type="button" id="btn-wf-quick-train" class="px-3 py-1.5 rounded-xl bg-white text-indigo-600 font-bold text-xs shadow-sm active:scale-95 transition-transform flex items-center gap-1">
+                                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                                <span>Учить сейчас</span>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Управление файлом расписания -->
-                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
-                        <h3 class="font-bold text-sm flex items-center gap-2">
-                            <i data-lucide="file-json" class="w-4 h-4 text-indigo-500"></i>
-                            <span>Файл расписания и синхронизация</span>
-                        </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">
-                            Вы можете скачать своё расписание файлом или загрузить готовый файл — он автоматически закрепится за вашим аккаунтом.
-                        </p>
-                        <div class="grid grid-cols-2 gap-2.5 pt-1">
-                            <button type="button" id="btn-export-file" class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all">
-                                <i data-lucide="download" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
-                                <span>Скачать файл</span>
+                    <!-- Горизонтальная лента каталогов -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Мои каталоги</span>
+                            <button type="button" id="btn-add-catalog" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                                <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                                <span>Новый каталог</span>
                             </button>
-                            <label class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer">
-                                <i data-lucide="upload" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
-                                <span>Загрузить файл</span>
-                                <input type="file" id="input-import-file" accept=".json" class="hidden">
-                            </label>
                         </div>
-                        <button type="button" id="btn-save-profile-pin" class="w-full py-3 rounded-2xl bg-indigo-600 text-white text-xs font-semibold shadow-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
-                            <i data-lucide="save" class="w-4 h-4"></i>
-                            <span>Закрепить расписание в облаке</span>
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" id="catalogs-strip"></div>
+                    </div>
+
+                    <!-- Фильтр статуса слов -->
+                    <div class="grid grid-cols-3 gap-1 bg-white dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
+                        <button type="button" data-filter="all" class="wf-filter-chip py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 transition-all">Все слова</button>
+                        <button type="button" data-filter="learning" class="wf-filter-chip py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all">Изучаю</button>
+                        <button type="button" data-filter="mastered" class="wf-filter-chip py-1.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 transition-all">Выучено</button>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <div>
+                            <h3 class="font-bold text-base" id="selected-catalog-title">Слова по инглишу</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400" id="selected-catalog-count">0 слов</p>
+                        </div>
+                        <button type="button" id="btn-add-word-fab" class="px-3.5 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Добавить слово</span>
                         </button>
                     </div>
 
-                    <!-- Список привязанных устройств -->
+                    <div id="words-list" class="space-y-3"></div>
+                </div>
+
+                <!-- ВКЛАДКА WORDFLOW 2: ТРЕНАЖЁР -->
+                <div id="view-wf-practice" class="hidden p-4 space-y-4">
+                    <div class="grid grid-cols-4 gap-1 bg-white dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
+                        <button type="button" data-mode="flashcards" class="train-mode-btn py-2 rounded-xl text-[11px] font-bold bg-indigo-600 text-white shadow-xs transition-all flex flex-col items-center gap-1">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                            <span>Карточки</span>
+                        </button>
+                        <button type="button" data-mode="quiz" class="train-mode-btn py-2 rounded-xl text-[11px] font-semibold text-slate-500 dark:text-slate-400 transition-all flex flex-col items-center gap-1">
+                            <i data-lucide="list-checks" class="w-4 h-4"></i>
+                            <span>Тест</span>
+                        </button>
+                        <button type="button" data-mode="typing" class="train-mode-btn py-2 rounded-xl text-[11px] font-semibold text-slate-500 dark:text-slate-400 transition-all flex flex-col items-center gap-1">
+                            <i data-lucide="keyboard" class="w-4 h-4"></i>
+                            <span>Письмо</span>
+                        </button>
+                        <button type="button" data-mode="listening" class="train-mode-btn py-2 rounded-xl text-[11px] font-semibold text-slate-500 dark:text-slate-400 transition-all flex flex-col items-center gap-1">
+                            <i data-lucide="headphones" class="w-4 h-4"></i>
+                            <span>На слух</span>
+                        </button>
+                    </div>
+                    <div id="trainer-stage" class="space-y-4"></div>
+                </div>
+
+                <!-- ВКЛАДКА WORDFLOW 3: ПУШ-СЛОВА -->
+                <div id="view-wf-notifications" class="hidden p-4 space-y-4">
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="sparkles" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-base">Слово дня в пушах</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Интервальное повторение слов</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between py-2 border-y border-slate-100 dark:border-slate-700/60">
+                            <div>
+                                <p class="text-sm font-semibold">Включить пуш-слова</p>
+                                <p class="text-[11px] text-slate-500">Присылать слова из раздела «Изучаю»</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="wf-notif-checkbox" class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-200 rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Частота напоминаний</label>
+                            <select id="wf-notif-interval" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="15">Каждые 15 минут</option>
+                                <option value="30" selected>Каждые 30 минут</option>
+                                <option value="60">Каждый час</option>
+                                <option value="180">Раз в 3 часа</option>
+                            </select>
+                        </div>
+
+                        <button type="button" id="btn-test-wf-notif" class="w-full py-3 rounded-2xl bg-violet-600 active:scale-[0.98] text-white text-sm font-semibold shadow-md shadow-violet-600/20 flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Прислать слово в пуш сейчас</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- ОБЩИЙ ПРОФИЛЬ И НАСТРОЙКИ ЕДИНОГО АККАУНТА                -->
+                <!-- ========================================================= -->
+                <div id="view-shared-profile" class="hidden p-4 space-y-4">
+                    
+                    <!-- Карточка пользователя -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-xl font-extrabold shadow-md shrink-0" id="profile-avatar">
+                            С
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <h2 class="font-bold text-lg truncate" id="profile-displayname">Студент</h2>
+                                <span id="profile-admin-tag" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300 font-extrabold uppercase">ADMIN</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="profile-meta">@login • Группа</p>
+                        </div>
+                    </div>
+
+                    <!-- НАСТРОЙКИ АККАУНТА: СМЕНА ИМЕНИ, ГРУППЫ И ПАРОЛЯ -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-3.5">
+                        <h3 class="font-bold text-sm flex items-center gap-2">
+                            <i data-lucide="user-cog" class="w-4 h-4 text-indigo-500"></i>
+                            <span>Настройки аккаунта (Имя и Пароль)</span>
+                        </h3>
+                        <form id="account-settings-form" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Отображаемое имя</label>
+                                <input type="text" id="settings-displayname" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Учебная группа</label>
+                                    <input type="text" id="settings-group" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Уровень языка</label>
+                                    <select id="settings-level" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <option value="English • B1">English B1</option>
+                                        <option value="English • A2">English A2</option>
+                                        <option value="English • B2">English B2</option>
+                                        <option value="English • IT">English IT</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="pt-1 border-t border-slate-100 dark:border-slate-700/60">
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Новый пароль (оставьте пустым, если не меняете)</label>
+                                <input type="password" id="settings-new-password" placeholder="Минимум 4 символа..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 text-white text-xs font-bold shadow-sm active:scale-[0.98] transition-all">
+                                Сохранить изменения профиля
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Единая резервная копия (Расписание + Словарь) -->
                     <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
                         <h3 class="font-bold text-sm flex items-center gap-2">
-                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
-                            <span>Запомненные устройства</span>
+                            <i data-lucide="file-json" class="w-4 h-4 text-indigo-500"></i>
+                            <span>Единый файл данных (.JSON)</span>
                         </h3>
-                        <div id="devices-list" class="space-y-2"></div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            Экспорт или импорт сразу и расписания СтудКалендаря, и всех словарей WordFlow.
+                        </p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" id="btn-export-unified" class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+                                <i data-lucide="download" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                                <span>Скачать всё</span>
+                            </button>
+                            <label class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer">
+                                <i data-lucide="upload" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                                <span>Загрузить всё</span>
+                                <input type="file" id="input-import-unified" accept=".json" class="hidden">
+                            </label>
+                        </div>
                     </div>
 
                     <!-- Кнопка выхода -->
                     <button type="button" id="btn-logout" class="w-full py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-sm font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
-                        <span>Выйти и отвязать этот телефон</span>
+                        <span>Выйти из единого аккаунта</span>
                     </button>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ АККАУНТА АДМИНИСТРАТОРА)          -->
+                <!-- ========================================================= -->
+                <div id="view-admin-panel" class="hidden p-4 space-y-4">
+                    <div class="bg-gradient-to-r from-slate-800 to-slate-900 rounded-3xl p-5 text-white shadow-lg space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950">Админ-панель</span>
+                            <button type="button" id="btn-admin-refresh" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white active:scale-90 transition-transform" title="Обновить список">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <h2 class="font-extrabold text-lg">Управление пользователями</h2>
+                        <p class="text-xs text-slate-300" id="admin-stats-text">Загрузка списка аккаунтов...</p>
+                    </div>
+
+                    <!-- Поиск по пользователям -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="admin-search-input" placeholder="Поиск по логину, имени или группе..." class="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Список всех аккаунтов -->
+                    <div id="admin-users-list" class="space-y-3"></div>
                 </div>
 
             </div>
 
-            <!-- НИЖНЯЯ МОБИЛЬНАЯ ПАНЕЛЬ НАВИГАЦИИ (BOTTOM TAB BAR) -->
-            <nav class="absolute bottom-0 inset-x-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800 px-6 pt-2 flex items-center justify-around z-20" style="padding-bottom: calc(0.65rem + var(--safe-bottom));">
-                <button type="button" data-tab="schedule" class="nav-tab-btn flex flex-col items-center gap-1 text-indigo-600 dark:text-indigo-400 transition-colors">
-                    <i data-lucide="calendar-days" class="w-5 h-5"></i>
-                    <span class="text-[10px] font-bold">Расписание</span>
-                </button>
-                <button type="button" data-tab="notifications" class="nav-tab-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors relative">
-                    <i data-lucide="bell" class="w-5 h-5"></i>
-                    <span id="nav-notif-dot" class="hidden absolute top-0 right-2 w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span class="text-[10px] font-semibold">Пуш-уведомл.</span>
-                </button>
-                <button type="button" data-tab="profile" class="nav-tab-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
-                    <i data-lucide="user-circle" class="w-5 h-5"></i>
-                    <span class="text-[10px] font-semibold">Профиль</span>
-                </button>
-            </nav>
+            <!-- НИЖНЯЯ МОБИЛЬНАЯ ПАНЕЛЬ НАВИГАЦИИ (АДАПТИВНАЯ ПОД ТЕКУЩЕЕ ПРИЛОЖЕНИЕ) -->
+            <nav id="bottom-nav-bar" class="absolute bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800 px-3 pt-2 flex items-center justify-around z-20" style="padding-bottom: calc(0.65rem + var(--safe-bottom));"></nav>
         </div>
 
-        <!-- НИЖНЯЯ ШТОРКА (BOTTOM SHEET) ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ ПАРЫ -->
+        <!-- ШТОРКА: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ПАРЫ (СТУДКАЛЕНДАРЬ) -->
         <div id="lesson-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end justify-center">
             <div class="bg-white dark:bg-slate-800 w-full rounded-t-[2rem] shadow-2xl border-t border-slate-200 dark:border-slate-700 p-6 animate-sheet" style="padding-bottom: calc(1.5rem + var(--safe-bottom));">
                 <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-4"></div>
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-extrabold" id="modal-title">Добавить пару</h3>
+                    <h3 class="text-lg font-extrabold" id="lesson-modal-title">Добавить пару</h3>
                     <button type="button" id="close-lesson-modal" class="p-2 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
@@ -386,9 +554,152 @@
                         <input type="text" id="lesson-teacher" placeholder="Иванов И.И." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
 
-                    <div class="pt-2">
-                        <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 active:scale-[0.98] text-white text-sm font-bold shadow-lg shadow-indigo-600/25">
-                            Сохранить занятие
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 active:scale-[0.98] text-white text-sm font-bold shadow-lg shadow-indigo-600/25">
+                        Сохранить занятие
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ШТОРКА: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ СЛОВА (WORDFLOW) -->
+        <div id="word-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end justify-center">
+            <div class="bg-white dark:bg-slate-800 w-full rounded-t-[2rem] shadow-2xl border-t border-slate-200 dark:border-slate-700 p-6 animate-sheet" style="padding-bottom: calc(1.5rem + var(--safe-bottom));">
+                <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-extrabold" id="word-modal-title">Новое слово</h3>
+                    <button type="button" id="close-word-modal" class="p-2 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <form id="word-form" class="space-y-3.5">
+                    <input type="hidden" id="word-id">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Иностранное слово / фраза</label>
+                        <input type="text" id="word-term" required placeholder="Например: Resilience" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Перевод</label>
+                        <input type="text" id="word-translation" required placeholder="Например: Устойчивость" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Транскрипция</label>
+                            <input type="text" id="word-transcription" placeholder="[rɪˈzɪliəns]" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Часть речи</label>
+                            <select id="word-pos" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="Сущ.">Существительное</option>
+                                <option value="Глагол">Глагол</option>
+                                <option value="Прил.">Прилагательное</option>
+                                <option value="Наречие">Наречие</option>
+                                <option value="Фраза">Фраза / Идиома</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Пример в контексте</label>
+                        <input type="text" id="word-example" placeholder="She showed great resilience." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 active:scale-[0.98] text-white text-sm font-bold shadow-lg shadow-indigo-600/25">
+                        Сохранить в словарь
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ШТОРКА: НОВЫЙ КАТАЛОГ СЛОВ -->
+        <div id="catalog-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end justify-center">
+            <div class="bg-white dark:bg-slate-800 w-full rounded-t-[2rem] shadow-2xl border-t border-slate-200 dark:border-slate-700 p-6 animate-sheet" style="padding-bottom: calc(1.5rem + var(--safe-bottom));">
+                <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-extrabold">Новый каталог слов</h3>
+                    <button type="button" id="close-catalog-modal" class="p-2 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <form id="catalog-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Название каталога</label>
+                        <input type="text" id="catalog-name-input" required placeholder="Например: Бизнес-английский" class="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 active:scale-[0.98] text-white text-sm font-bold shadow-lg shadow-indigo-600/25">
+                        Создать каталог
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ШТОРКА: АДМИН-РЕДАКТИРОВАНИЕ ПОЛЬЗОВАТЕЛЯ -->
+        <div id="admin-edit-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end justify-center">
+            <div class="bg-white dark:bg-slate-800 w-full rounded-t-[2rem] shadow-2xl border-t border-slate-200 dark:border-slate-700 p-6 animate-sheet max-h-[88vh] overflow-y-auto" style="padding-bottom: calc(1.5rem + var(--safe-bottom));">
+                <div class="w-10 h-1 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mb-4"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold">Управление аккаунтом</h3>
+                        <p class="text-xs font-mono text-indigo-600 dark:text-indigo-400" id="admin-edit-login-label">@user</p>
+                    </div>
+                    <button type="button" id="close-admin-edit-modal" class="p-2 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <form id="admin-edit-form" class="space-y-3.5">
+                    <input type="hidden" id="admin-target-username">
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Отображаемое имя</label>
+                        <input type="text" id="admin-edit-displayname" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Группа</label>
+                            <input type="text" id="admin-edit-group" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Уровень языка</label>
+                            <select id="admin-edit-level" class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="English • B1">English B1</option>
+                                <option value="English • A2">English A2</option>
+                                <option value="English • B2">English B2</option>
+                                <option value="English • IT">English IT</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Сбросить пароль пользователя (если нужно)</label>
+                        <input type="text" id="admin-edit-password" placeholder="Новый пароль..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <label class="flex items-center gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 cursor-pointer">
+                            <input type="checkbox" id="admin-edit-isadmin" class="w-4 h-4 rounded text-indigo-600">
+                            <span class="text-xs font-bold">Права Админа</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/30 cursor-pointer">
+                            <input type="checkbox" id="admin-edit-blocked" class="w-4 h-4 rounded text-rose-600">
+                            <span class="text-xs font-bold text-rose-600 dark:text-rose-400">Заблокирован</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" id="btn-admin-reset-schedule" class="py-2.5 px-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                            Очистить пары
+                        </button>
+                        <button type="button" id="btn-admin-reset-words" class="py-2.5 px-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                            Сбросить слова
+                        </button>
+                    </div>
+
+                    <div class="flex gap-2.5 pt-2">
+                        <button type="button" id="btn-admin-delete-user" class="px-4 py-3.5 rounded-2xl bg-rose-600 text-white text-xs font-bold active:scale-95 transition-transform">
+                            Удалить
+                        </button>
+                        <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-indigo-600 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 active:scale-[0.98] transition-all">
+                            Сохранить изменения
                         </button>
                     </div>
                 </form>
@@ -401,16 +712,16 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
-        // 1. PWA МАНИФЕСТ И SERVICE WORKER ДЛЯ ТЕЛЕФОНА
+        // 1. PWA МАНИФЕСТ И SERVICE WORKER
         // ==========================================
         function setupMobilePWA() {
             const manifest = {
-                name: "СтудКалендарь",
-                short_name: "СтудКалендарь",
-                description: "Студенческое расписание с пуш-уведомлениями",
+                name: "СтудКалендарь & WordFlow",
+                short_name: "СтудХаб",
+                description: "Единое приложение расписания и изучения слов",
                 start_url: ".",
                 display: "standalone",
                 background_color: "#0f172a",
@@ -428,46 +739,24 @@
             const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
             document.getElementById('pwa-manifest-link').href = URL.createObjectURL(blob);
 
-            // Регистрация встроенного Service Worker для поддержки нативных пушей на Android/iOS
             if ('serviceWorker' in navigator) {
                 const swCode = `
                     self.addEventListener('install', (e) => self.skipWaiting());
                     self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
                     self.addEventListener('notificationclick', (event) => {
                         event.notification.close();
-                        event.waitUntil(
-                            clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-                                if (clientList.length > 0) return clientList[0].focus();
-                                return clients.openWindow('/');
-                            })
-                        );
+                        event.waitUntil(clients.openWindow('/'));
                     });
                 `;
                 const swBlob = new Blob([swCode], { type: 'application/javascript' });
                 navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
             }
-
-            // Обработка системного промпта установки PWA на телефон
-            let deferredPrompt = null;
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                const installBtn = document.getElementById('btn-install-pwa');
-                installBtn.classList.remove('hidden');
-                installBtn.addEventListener('click', async () => {
-                    if (!deferredPrompt) return;
-                    deferredPrompt.prompt();
-                    await deferredPrompt.userChoice;
-                    deferredPrompt = null;
-                    installBtn.classList.add('hidden');
-                });
-            });
         }
 
         // ==========================================
         // 2. ИНИЦИАЛИЗАЦИЯ FIREBASE И СОСТОЯНИЯ
         // ==========================================
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'calendar-e51f8';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'unified-stud-wordflow-v1';
         const firebaseConfig = typeof __firebase_config !== 'undefined'
             ? JSON.parse(__firebase_config)
             : {
@@ -482,21 +771,33 @@
 
         let app, auth, db, firebaseUser = null;
 
-        // Определяем текущий день недели (0 = Пн ... 5 = Сб, если Вс -> 0)
         const todayJsDay = new Date().getDay();
         const initialDayIndex = (todayJsDay >= 1 && todayJsDay <= 6) ? todayJsDay - 1 : 0;
 
         const state = {
             isLoginMode: true,
             currentAccount: null,
+            activeApp: 'calendar', // 'calendar' (основное при открытии) | 'wordflow'
+            activeTab: 'cal-schedule',
+            // Состояние СтудКалендаря
             activeWeek: 1,
             selectedDay: initialDayIndex,
-            activeTab: 'schedule',
+            calNotifEnabled: false,
+            calNotifLeadMinutes: 10,
+            notifiedLessonsToday: new Set(),
+            // Состояние WordFlow
+            selectedCatalogId: 'cat_essential',
+            wordFilter: 'all',
+            trainMode: 'flashcards',
+            trainQueue: [],
+            trainIndex: 0,
+            isCardFlipped: false,
+            wfNotifEnabled: false,
+            wfNotifInterval: 30,
+            // Общее состояние
             hasUnsavedChanges: false,
             deviceFingerprint: '',
-            notificationsEnabled: false,
-            notifLeadMinutes: 10,
-            notifiedLessonsToday: new Set()
+            adminUsersCache: []
         };
 
         const DAYS_OF_WEEK = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -507,44 +808,146 @@
             return { week1: createWeek(), week2: createWeek() };
         }
 
-        async function generateDeviceFingerprint() {
-            const rawComponents = [
-                navigator.userAgent,
-                navigator.language,
-                screen.width + 'x' + screen.height,
-                screen.colorDepth,
-                Intl.DateTimeFormat().resolvedOptions().timeZone,
-                navigator.hardwareConcurrency || 'unknown'
-            ].join('|');
-            const msgBuffer = new TextEncoder().encode(rawComponents);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-            return 'dev_' + hashHex.substring(0, 24);
+        function createDefaultCatalogs() {
+            return [
+                {
+                    id: 'cat_english_words',
+                    name: 'Слова по инглишу',
+                    words: [
+                        { id: 'eng_1', term: 'food value', translation: 'энергетическая ценность (продуктов)', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_2', term: 'source', translation: 'источник', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_3', term: 'healthy', translation: 'здоровый', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_4', term: 'tinned food (canned food)', translation: 'консервированные продукты', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_5', term: 'fresh food', translation: 'свежая пища/еда', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_6', term: 'poor (rich) source', translation: 'недостаточный (богатый) источник', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_7', term: 'to refrigerate', translation: 'охлаждать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_8', term: 'animal foods', translation: 'продукты питания животного происхождения', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_9', term: 'requirement', translation: 'потребность', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_10', term: 'to digest', translation: 'переваривать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_11', term: 'animal proteins', translation: 'белки животного происхождения', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_12', term: 'essential', translation: 'необходимый', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_13', term: 'to be high in (low in)', translation: 'высокий (низкий) по содержанию', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_14', term: 'carbohydrate', translation: 'углевод', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_15', term: 'calcium', translation: 'кальций', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_16', term: 'phosphorus', translation: 'фосфор', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_17', term: 'iron', translation: 'железо', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_18', term: '(to) absorb', translation: 'впитывать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_19', term: 'iodine', translation: 'йод', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_20', term: 'fluorine', translation: 'фтор', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_21', term: 'utilization', translation: 'использование', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_22', term: 'production', translation: 'производство', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_23', term: 'overripe', translation: 'перезрелый', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_24', term: 'human body', translation: 'тело человека', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_25', term: 'balanced diet', translation: 'сбалансированное питание', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_26', term: '(to) require', translation: 'требовать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_27', term: '(to) supply', translation: 'поставлять', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_28', term: '(to) recover', translation: 'восстанавливать(ся)', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_29', term: '(to) lack', translation: 'не хватать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_30', term: 'need', translation: 'потребность', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_31', term: 'meal', translation: 'приём пищи', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_32', term: 'pastry', translation: 'выпечка, мучные кондитерские изделия', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_33', term: 'sweet', translation: 'сладкий', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_34', term: 'sweetener', translation: 'заменитель сахара', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_35', term: 'brown sugar', translation: 'сахар-сырец или частично рафинированный сахар', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_36', term: '(to) vary', translation: 'изменять, менять, быть разнообразным', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_37', term: 'except for', translation: 'исключая, кроме, за исключением', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_38', term: 'measure', translation: 'мера, единица измерения', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_39', term: '(to) measure', translation: 'измерять', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_40', term: 'nutritionist', translation: 'диетолог', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_41', term: 'nutrition', translation: 'питание', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_42', term: '(to) process', translation: 'обрабатывать, перерабатывать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_43', term: '(to) lose', translation: 'терять', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_44', term: 'loss', translation: 'потеря', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_45', term: '(to) prevent', translation: 'предотвращать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_46', term: 'disease', translation: 'болезнь', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_47', term: 'taste', translation: 'вкус', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_48', term: '(to) taste', translation: 'пробовать на вкус', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_49', term: 'ham', translation: 'ветчина, окорок', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_50', term: 'various', translation: 'различный', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_51', term: '(to) affect', translation: 'оказывать воздействие, влияние', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_52', term: 'growth', translation: 'рост', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_53', term: 'both ... and', translation: 'как ... так и', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_54', term: 'neither ... nor', translation: 'ни ... ни', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_55', term: 'enough', translation: 'достаточно', transcription: '', pos: 'Наречие', example: '', mastered: false },
+                        { id: 'eng_56', term: 'grain', translation: 'зерно', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_57', term: 'cod-liver oil', translation: 'рыбий жир', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_58', term: 'constituent', translation: 'составляющее вещество', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_59', term: 'absent', translation: 'отсутствующий', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_60', term: 'fiber', translation: 'волокно', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_61', term: 'stale', translation: 'несвежий, чёрствый', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_62', term: 'rapid(ly)', translation: 'быстрый (быстро)', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_63', term: 'wheat germ', translation: 'пшеничный зародыш', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_64', term: 'abundant', translation: 'обильный, богатый, изобилующий', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_65', term: 'bone', translation: 'кость', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_66', term: '(un) stable', translation: '(не)устойчивый', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_67', term: 'amount', translation: 'количество', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_68', term: 'maple syrup', translation: 'кленовый сироп', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_69', term: 'home-made', translation: 'домашнего приготовления', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_70', term: 'tissue', translation: 'ткань', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_71', term: 'beverage', translation: 'напиток', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_72', term: 'pure', translation: 'чистый', transcription: '', pos: 'Прил.', example: '', mastered: false },
+                        { id: 'eng_73', term: '(to) allow', translation: 'позволять', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_74', term: 'wide choice', translation: 'широкий выбор', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_75', term: 'manufacturing process', translation: 'производственный процесс', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_76', term: 'milling', translation: 'помол, размалывание', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_77', term: 'baking', translation: 'выпекание, выпечка', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_78', term: '(to) contain', translation: 'содержать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_79', term: 'black currant', translation: 'чёрная смородина', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_80', term: 'starch', translation: 'крахмал', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_81', term: '(to) dissolve', translation: 'растворять', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_82', term: 'cereals', translation: 'зерновые, злаки', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_83', term: 'rose-hip', translation: 'шиповник', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_84', term: 'beer', translation: 'пиво', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_85', term: 'refrigeration', translation: 'охлаждение', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_86', term: 'high pressure', translation: 'высокое давление', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_87', term: 'enzyme', translation: 'фермент', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_88', term: '(to) treat', translation: 'обрабатывать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_89', term: 'texture', translation: 'структура', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_90', term: 'flavoring', translation: 'вкусовое (ароматическое) вещество', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_91', term: 'kind', translation: 'вид', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_92', term: 'juice', translation: 'сок', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_93', term: '(to) provide', translation: 'обеспечивать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_94', term: 'weight', translation: 'вес', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_95', term: '(to) weight', translation: 'взвешивать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_96', term: 'since', translation: 'поскольку, так как', transcription: '', pos: 'Фраза', example: '', mastered: false },
+                        { id: 'eng_97', term: 'flour', translation: 'мука', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_98', term: 'yeast', translation: 'дрожжи', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_99', term: 'dough', translation: 'тесто', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_100', term: 'loaf', translation: 'булка, буханка', transcription: '', pos: 'Сущ.', example: '', mastered: false },
+                        { id: 'eng_101', term: '(to) mix', translation: 'смешивать, замешивать', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_102', term: '(to) be subjected', translation: 'подвергаться', transcription: '', pos: 'Глагол', example: '', mastered: false },
+                        { id: 'eng_103', term: '(to) undergo', translation: 'подвергаться', transcription: '', pos: 'Глагол', example: '', mastered: false }
+                    ]
+                },
+                {
+                    id: 'cat_essential',
+                    name: 'Базовый поток',
+                    words: [
+                        { id: 'w1', term: 'Consistency', translation: 'Последовательность, постоянство', transcription: '[kənˈsɪstənsi]', pos: 'Сущ.', example: 'Consistency is the key to language fluency.', mastered: false },
+                        { id: 'w2', term: 'Nuance', translation: 'Нюанс, тонкость', transcription: '[ˈnjuːɑːns]', pos: 'Сущ.', example: 'Every word has its own nuance.', mastered: false }
+                    ]
+                },
+                {
+                    id: 'cat_it',
+                    name: 'IT & Разработка',
+                    words: [
+                        { id: 'w5', term: 'Scalability', translation: 'Масштабируемость', transcription: '[ˌskeɪləˈbɪləti]', pos: 'Сущ.', example: 'Cloud architecture ensures high scalability.', mastered: false },
+                        { id: 'w6', term: 'Seamless', translation: 'Бесшовный, плавный', transcription: '[ˈsiːmləs]', pos: 'Прил.', example: 'The app provides a seamless user experience.', mastered: false }
+                    ]
+                }
+            ];
         }
 
-        function getDeviceReadableName() {
-            const ua = navigator.userAgent;
-            let os = 'Смартфон / ПК';
-            if (ua.includes('Android')) os = 'Android';
-            else if (ua.includes('iPhone')) os = 'iPhone';
-            else if (ua.includes('iPad')) os = 'iPad';
-            else if (ua.includes('Win')) os = 'Windows';
-            else if (ua.includes('Mac')) os = 'macOS';
-            else if (ua.includes('Linux')) os = 'Linux';
-
-            let browser = 'Браузер';
-            if (ua.includes('Chrome') && !ua.includes('Edg')) browser = 'Chrome';
-            else if (ua.includes('Safari') && !ua.includes('Chrome')) browser = 'Safari';
-            else if (ua.includes('Firefox')) browser = 'Firefox';
-            else if (ua.includes('Edg')) browser = 'Edge';
-
-            return `${os} • ${browser}`;
+        async function generateDeviceFingerprint() {
+            const raw = [navigator.userAgent, navigator.language, screen.width + 'x' + screen.height].join('|');
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+            const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            return 'uni_dev_' + hex.substring(0, 22);
         }
 
         async function hashPassword(password) {
-            const msgBuffer = new TextEncoder().encode(password + '_salt_studcal');
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password + '_salt_unified_hub'));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
         function showToast(message, type = 'info') {
@@ -563,22 +966,54 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0', '-translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3000);
+        }
+
+        function speakTerm(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
         }
 
         // ==========================================
-        // 3. АВТОРИЗАЦИЯ И ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ
+        // 3. ЕДИНАЯ АВТОРИЗАЦИЯ И АККАУНТ АДМИНА
         // ==========================================
+        async function ensureDefaultAdminAccount() {
+            if (!firebaseUser) return;
+            try {
+                const adminRef = doc(db, 'artifacts', appId, 'public', 'data', 'unified_accounts', 'admin');
+                const snap = await getDoc(adminRef);
+                if (!snap.exists()) {
+                    const adminPassHash = await hashPassword('admin123');
+                    await setDoc(adminRef, {
+                        username: 'admin',
+                        displayName: 'Главный Администратор',
+                        passwordHash: adminPassHash,
+                        group: 'Администрация',
+                        level: 'English • B2',
+                        isAdmin: true,
+                        isBlocked: false,
+                        scheduleType: 1,
+                        scheduleData: JSON.stringify(createEmptySchedule()),
+                        dailyGoal: 15,
+                        practicedToday: 0,
+                        lastPracticeDate: new Date().toDateString(),
+                        catalogs: JSON.stringify(createDefaultCatalogs()),
+                        createdAt: new Date().toISOString()
+                    });
+                }
+            } catch (e) {
+                console.error('Ошибка создания админа:', e);
+            }
+        }
+
         async function initApp() {
             setupMobilePWA();
             lucide.createIcons();
             state.deviceFingerprint = await generateDeviceFingerprint();
-            document.getElementById('device-id-preview').textContent = state.deviceFingerprint.substring(0, 12) + '...';
-
-            if (!firebaseConfig) {
-                showAuthScreen();
-                return;
-            }
 
             try {
                 app = initializeApp(firebaseConfig);
@@ -592,9 +1027,10 @@
                 }
 
                 firebaseUser = auth.currentUser;
+                await ensureDefaultAdminAccount();
                 await checkDeviceSession();
             } catch (error) {
-                console.error('Ошибка подключения:', error);
+                console.error('Ошибка Firebase:', error);
                 showAuthScreen();
             }
         }
@@ -602,14 +1038,14 @@
         async function checkDeviceSession() {
             if (!firebaseUser) return showAuthScreen();
             try {
-                const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'device_sessions', state.deviceFingerprint);
+                const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'unified_sessions', state.deviceFingerprint);
                 const sessionSnap = await getDoc(sessionRef);
                 if (sessionSnap.exists() && sessionSnap.data().username) {
                     const username = sessionSnap.data().username;
                     document.getElementById('loading-text').textContent = `Вход: ${username}...`;
                     const loaded = await loadUserAccount(username);
                     if (loaded) {
-                        showToast(`Вход выполнен автоматически (${username})`, 'success');
+                        showToast(`С возвращением, ${state.currentAccount.displayName}!`, 'success');
                         return;
                     }
                 }
@@ -622,21 +1058,44 @@
         async function loadUserAccount(username) {
             if (!firebaseUser) return false;
             try {
-                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'student_accounts', username.toLowerCase());
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'unified_accounts', username.toLowerCase());
                 const userSnap = await getDoc(userRef);
                 if (!userSnap.exists()) return false;
 
                 const data = userSnap.data();
+                if (data.isBlocked) {
+                    showToast('Ваш аккаунт заблокирован администратором', 'error');
+                    return false;
+                }
+
+                const todayKey = new Date().toDateString();
+                const practicedToday = data.lastPracticeDate === todayKey ? (data.practicedToday || 0) : 0;
+
                 state.currentAccount = {
                     username: data.username,
+                    displayName: data.displayName || data.username,
                     group: data.group || 'Студент',
+                    level: data.level || 'English • B1',
+                    isAdmin: Boolean(data.isAdmin),
+                    isBlocked: Boolean(data.isBlocked),
                     scheduleType: data.scheduleType || 1,
                     scheduleData: data.scheduleData ? JSON.parse(data.scheduleData) : createEmptySchedule(),
-                    devices: data.devices || []
+                    dailyGoal: data.dailyGoal || 10,
+                    practicedToday: practicedToday,
+                    lastPracticeDate: todayKey,
+                    catalogs: data.catalogs ? JSON.parse(data.catalogs) : createDefaultCatalogs()
                 };
+
+                if (state.currentAccount.catalogs.length > 0) {
+                    const engCat = state.currentAccount.catalogs.find(c => c.id === 'cat_english_words');
+                    state.selectedCatalogId = engCat ? engCat.id : state.currentAccount.catalogs[0].id;
+                }
 
                 state.activeWeek = getCurrentCalendarWeekNumber();
                 state.hasUnsavedChanges = false;
+                // Основным приложением при открытии всегда является СтудКалендарь
+                state.activeApp = 'calendar';
+                state.activeTab = 'cal-schedule';
                 showAppScreen();
                 return true;
             } catch (err) {
@@ -648,58 +1107,47 @@
         async function bindDeviceToAccount(username) {
             if (!firebaseUser) return;
             try {
-                const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'device_sessions', state.deviceFingerprint);
+                const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'unified_sessions', state.deviceFingerprint);
                 await setDoc(sessionRef, {
-                    username: username,
-                    deviceName: getDeviceReadableName(),
+                    username: username.toLowerCase(),
                     lastLogin: new Date().toISOString()
                 });
-
-                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'student_accounts', username.toLowerCase());
-                const userSnap = await getDoc(userRef);
-                if (userSnap.exists()) {
-                    let devices = userSnap.data().devices || [];
-                    const idx = devices.findIndex(d => d.id === state.deviceFingerprint);
-                    const info = {
-                        id: state.deviceFingerprint,
-                        name: getDeviceReadableName(),
-                        lastActive: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-                    };
-                    if (idx >= 0) devices[idx] = info;
-                    else devices.push(info);
-                    await updateDoc(userRef, { devices });
-                    if (state.currentAccount) state.currentAccount.devices = devices;
-                }
-            } catch (err) {
-                console.error(err);
-            }
+            } catch (e) {}
         }
 
-        async function saveScheduleToAccount() {
+        async function syncUnifiedAccountToCloud(silent = false) {
             if (!firebaseUser || !state.currentAccount) return;
-            const btn = document.getElementById('btn-pin-schedule');
+            const btn = document.getElementById('btn-sync-cloud');
             btn.disabled = true;
             try {
-                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'student_accounts', state.currentAccount.username.toLowerCase());
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'unified_accounts', state.currentAccount.username.toLowerCase());
                 await updateDoc(userRef, {
+                    displayName: state.currentAccount.displayName,
+                    group: state.currentAccount.group,
+                    level: state.currentAccount.level,
                     scheduleType: state.currentAccount.scheduleType,
                     scheduleData: JSON.stringify(state.currentAccount.scheduleData),
+                    dailyGoal: state.currentAccount.dailyGoal,
+                    practicedToday: state.currentAccount.practicedToday,
+                    lastPracticeDate: state.currentAccount.lastPracticeDate,
+                    catalogs: JSON.stringify(state.currentAccount.catalogs),
                     updatedAt: new Date().toISOString()
                 });
                 state.hasUnsavedChanges = false;
-                updatePinStatusUI();
-                showToast('Расписание закреплено на аккаунте!', 'success');
+                updateSyncStatusUI();
+                if (!silent) showToast('Все данные сохранены в облаке!', 'success');
             } catch (err) {
-                showToast('Ошибка при сохранении', 'error');
+                if (!silent) showToast('Ошибка синхронизации', 'error');
             } finally {
                 btn.disabled = false;
             }
         }
 
-        // Обработчики формы входа/регистрации
+        // Форма входа и регистрации
         const tabLogin = document.getElementById('tab-login');
         const tabRegister = document.getElementById('tab-register');
         const registerExtra = document.getElementById('register-extra');
+        const registerNameWrap = document.getElementById('register-name-wrap');
         const authSubmitBtn = document.getElementById('auth-submit-btn');
 
         tabLogin.addEventListener('click', () => {
@@ -707,7 +1155,8 @@
             tabLogin.className = 'py-2.5 text-sm font-semibold rounded-xl bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400 transition-all';
             tabRegister.className = 'py-2.5 text-sm font-semibold rounded-xl text-slate-600 dark:text-slate-400 transition-all';
             registerExtra.classList.add('hidden');
-            authSubmitBtn.querySelector('span').textContent = 'Войти в приложение';
+            registerNameWrap.classList.add('hidden');
+            authSubmitBtn.querySelector('span').textContent = 'Войти в единый аккаунт';
         });
 
         tabRegister.addEventListener('click', () => {
@@ -715,16 +1164,19 @@
             tabRegister.className = 'py-2.5 text-sm font-semibold rounded-xl bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400 transition-all';
             tabLogin.className = 'py-2.5 text-sm font-semibold rounded-xl text-slate-600 dark:text-slate-400 transition-all';
             registerExtra.classList.remove('hidden');
-            authSubmitBtn.querySelector('span').textContent = 'Создать аккаунт';
+            registerNameWrap.classList.remove('hidden');
+            authSubmitBtn.querySelector('span').textContent = 'Создать единый аккаунт';
         });
 
         document.getElementById('auth-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (!firebaseUser) return showToast('Нет связи с облаком', 'error');
+            if (!firebaseUser) return showToast('Нет подключения к базе', 'error');
 
             const username = document.getElementById('auth-username').value.trim();
+            const displayName = document.getElementById('auth-displayname').value.trim() || username;
             const password = document.getElementById('auth-password').value;
             const group = document.getElementById('auth-group').value.trim() || 'Студент';
+            const level = document.getElementById('auth-level').value;
             const rememberDevice = document.getElementById('remember-device').checked;
 
             if (username.length < 3) return showToast('Логин от 3 символов', 'warning');
@@ -732,19 +1184,20 @@
             authSubmitBtn.disabled = true;
             try {
                 const userIdKey = username.toLowerCase();
-                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'student_accounts', userIdKey);
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'unified_accounts', userIdKey);
                 const userSnap = await getDoc(userRef);
                 const passwordHash = await hashPassword(password);
 
                 if (state.isLoginMode) {
                     if (!userSnap.exists()) return showToast('Аккаунт не найден', 'error');
                     const userData = userSnap.data();
+                    if (userData.isBlocked) return showToast('Аккаунт заблокирован администратором', 'error');
                     if (userData.passwordHash !== passwordHash) return showToast('Неверный пароль', 'error');
 
                     if (rememberDevice) await bindDeviceToAccount(userData.username);
                     await loadUserAccount(userData.username);
                 } else {
-                    if (userSnap.exists()) return showToast('Логин уже занят', 'error');
+                    if (userSnap.exists()) return showToast('Этот логин уже занят', 'error');
 
                     const initialSchedule = createEmptySchedule();
                     initialSchedule.week1[initialDayIndex].push({
@@ -759,17 +1212,24 @@
 
                     await setDoc(userRef, {
                         username,
+                        displayName,
                         passwordHash,
                         group,
+                        level,
+                        isAdmin: false,
+                        isBlocked: false,
                         scheduleType: 1,
                         scheduleData: JSON.stringify(initialSchedule),
-                        devices: [],
+                        dailyGoal: 10,
+                        practicedToday: 0,
+                        lastPracticeDate: new Date().toDateString(),
+                        catalogs: JSON.stringify(createDefaultCatalogs()),
                         createdAt: new Date().toISOString()
                     });
 
                     if (rememberDevice) await bindDeviceToAccount(username);
                     await loadUserAccount(username);
-                    showToast('Добро пожаловать в приложение!', 'success');
+                    showToast('Единый аккаунт успешно создан!', 'success');
                 }
             } catch (err) {
                 showToast('Ошибка авторизации', 'error');
@@ -781,50 +1241,137 @@
         document.getElementById('btn-logout').addEventListener('click', async () => {
             if (firebaseUser) {
                 try {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'device_sessions', state.deviceFingerprint));
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unified_sessions', state.deviceFingerprint));
                 } catch (e) {}
             }
             state.currentAccount = null;
             document.getElementById('auth-password').value = '';
             showAuthScreen();
-            showToast('Телефон отвязан от аккаунта', 'info');
+            showToast('Вы вышли из аккаунта', 'info');
         });
 
         // ==========================================
-        // 4. НАВИГАЦИЯ ПО НИЖНИМ ВКЛАДКАМ (BOTTOM BAR)
+        // 4. ПЕРЕКЛЮЧЕНИЕ МЕЖДУ ПРИЛОЖЕНИЯМИ И НАВИГАЦИЯ
         // ==========================================
-        function switchTab(tabName) {
-            state.activeTab = tabName;
-            document.getElementById('view-schedule').classList.toggle('hidden', tabName !== 'schedule');
-            document.getElementById('view-notifications').classList.toggle('hidden', tabName !== 'notifications');
-            document.getElementById('view-profile').classList.toggle('hidden', tabName !== 'profile');
+        document.getElementById('btn-switch-app').addEventListener('click', () => {
+            if (state.activeApp === 'calendar') {
+                state.activeApp = 'wordflow';
+                switchTab('wf-dictionary');
+                showToast('Переключено на WordFlow', 'info');
+            } else {
+                state.activeApp = 'calendar';
+                switchTab('cal-schedule');
+                showToast('Переключено на СтудКалендарь', 'info');
+            }
+            updateAppHeaderAndNav();
+        });
 
-            const titles = {
-                schedule: 'Расписание',
-                notifications: 'Уведомления',
-                profile: 'Профиль и файлы'
-            };
-            document.getElementById('header-title').textContent = titles[tabName];
+        function updateAppHeaderAndNav() {
+            const titleEl = document.getElementById('header-title');
+            const badgeEl = document.getElementById('header-badge');
+            const switchLabel = document.getElementById('switch-app-label');
+            const switchBtn = document.getElementById('btn-switch-app');
+            const navBar = document.getElementById('bottom-nav-bar');
 
-            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-                const isSelected = btn.dataset.tab === tabName;
-                btn.className = `nav-tab-btn flex flex-col items-center gap-1 transition-colors relative ${
-                    isSelected ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
-                }`;
+            if (state.activeApp === 'calendar') {
+                titleEl.textContent = 'СтудКалендарь';
+                badgeEl.textContent = state.currentAccount.group;
+                switchLabel.textContent = 'WordFlow';
+                switchBtn.className = 'px-2.5 py-1.5 rounded-xl bg-violet-100 hover:bg-violet-200 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all';
+
+                navBar.innerHTML = `
+                    <button type="button" data-tab="cal-schedule" class="nav-tab-btn flex flex-col items-center gap-1 transition-colors">
+                        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-bold">Расписание</span>
+                    </button>
+                    <button type="button" data-tab="cal-notifications" class="nav-tab-btn flex flex-col items-center gap-1 transition-colors">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-semibold">Пуш-пары</span>
+                    </button>
+                    <button type="button" data-tab="shared-profile" class="nav-tab-btn flex flex-col items-center gap-1 transition-colors">
+                        <i data-lucide="user-circle" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-semibold">Аккаунт</span>
+                    </button>
+                    ${state.currentAccount.isAdmin ? `
+                    <button type="button" data-tab="admin-panel" class="nav-tab-btn flex flex-col items-center gap-1 transition-colors">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-bold">Админ</span>
+                    </button>` : ''}
+                `;
+            } else {
+                titleEl.textContent = 'WordFlow';
+                badgeEl.textContent = state.currentAccount.level;
+                switchLabel.textContent = 'Календарь';
+                switchBtn.className = 'px-2.5 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all';
+
+                navBar.innerHTML = `
+                    <button type="button" data-tab="wf-dictionary" class="nav-tab-btn flex flex-col items-center gap-1 transition-colors">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-bold">Словарь</span>
+                    </button>
+                    <button type="button" data-tab="wf-practice" class="nav-tab-btn flex flex-col items-center gap-1 transition-colors">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-semibold">Тренажёр</span>
+                    </button>
+                    <button type="button" data-tab="wf-notifications" class="nav-tab-btn flex flex-col items-center gap-1 transition-colors">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-semibold">Пуш-слова</span>
+                    </button>
+                    <button type="button" data-tab="shared-profile" class="nav-tab-btn flex flex-col items-center gap-1 transition-colors">
+                        <i data-lucide="user-circle" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-semibold">Аккаунт</span>
+                    </button>
+                    ${state.currentAccount.isAdmin ? `
+                    <button type="button" data-tab="admin-panel" class="nav-tab-btn flex flex-col items-center gap-1 transition-colors">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-bold">Админ</span>
+                    </button>` : ''}
+                `;
+            }
+
+            navBar.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
             });
 
-            if (tabName === 'profile') renderProfileDevices();
-            if (tabName === 'notifications') updateNotifUI();
+            highlightActiveNavTab();
             lucide.createIcons();
         }
 
-        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-        });
+        function highlightActiveNavTab() {
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                const isSelected = btn.dataset.tab === state.activeTab;
+                const isAdminBtn = btn.dataset.tab === 'admin-panel';
+                if (isSelected) {
+                    btn.className = `nav-tab-btn flex flex-col items-center gap-1 transition-colors ${isAdminBtn ? 'text-amber-600 dark:text-amber-400' : 'text-indigo-600 dark:text-indigo-400'}`;
+                } else {
+                    btn.className = 'nav-tab-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors';
+                }
+            });
+        }
 
-        // ==========================================
-        // 5. ОТРИСОВКА ЭКРАНОВ, ВИДЖЕТА И РАСПИСАНИЯ
-        // ==========================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const views = [
+                'view-cal-schedule',
+                'view-cal-notifications',
+                'view-wf-dictionary',
+                'view-wf-practice',
+                'view-wf-notifications',
+                'view-shared-profile',
+                'view-admin-panel'
+            ];
+            views.forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', id !== `view-${tabName}`);
+            });
+
+            highlightActiveNavTab();
+
+            if (tabName === 'wf-practice') startTrainingSession();
+            if (tabName === 'shared-profile') renderSharedProfile();
+            if (tabName === 'admin-panel') loadAdminUsersList();
+            lucide.createIcons();
+        }
+
         function showAuthScreen() {
             document.getElementById('loading-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.add('hidden');
@@ -839,32 +1386,49 @@
 
             const nowStr = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
             document.getElementById('header-subtitle').textContent = nowStr.charAt(0).toUpperCase() + nowStr.slice(1);
-            document.getElementById('user-group-badge').textContent = state.currentAccount.group;
 
-            // Заполняем вкладку профиля
-            document.getElementById('profile-username').textContent = state.currentAccount.username;
-            document.getElementById('profile-group').textContent = `Группа: ${state.currentAccount.group}`;
-            document.getElementById('profile-avatar').textContent = state.currentAccount.username.charAt(0).toUpperCase();
+            updateAppHeaderAndNav();
+            switchTab(state.activeTab);
 
+            // Инициализируем оба модуля
             updateScheduleControlsUI();
             renderDaysStrip();
             renderDayLessons();
             updateNextLessonWidget();
-            updatePinStatusUI();
-            initNotificationSystem();
+
+            renderCatalogsStrip();
+            renderWordsList();
+            updateWfProgressWidget();
+
+            updateSyncStatusUI();
+            startBackgroundWatchers();
             lucide.createIcons();
         }
 
-        function updatePinStatusUI() {
-            const btn = document.getElementById('btn-pin-schedule');
-            const label = document.getElementById('pin-btn-label');
+        function updateSyncStatusUI() {
+            const btn = document.getElementById('btn-sync-cloud');
+            const label = document.getElementById('sync-btn-label');
             if (state.hasUnsavedChanges) {
-                btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 active:scale-95 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition-all';
+                btn.className = 'px-2.5 py-1.5 rounded-xl bg-amber-500 active:scale-95 text-white text-xs font-semibold shadow-sm flex items-center gap-1 transition-all';
                 label.textContent = 'Сохранить';
             } else {
-                btn.className = 'px-3 py-1.5 rounded-xl bg-indigo-600 active:scale-95 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition-all';
-                label.textContent = 'Закреплено';
+                btn.className = 'px-2.5 py-1.5 rounded-xl bg-indigo-600 active:scale-95 text-white text-xs font-semibold shadow-sm flex items-center gap-1 transition-all';
+                label.textContent = 'В облаке';
             }
+        }
+
+        document.getElementById('btn-sync-cloud').addEventListener('click', () => syncUnifiedAccountToCloud(false));
+
+        // ==========================================
+        // 5. ЛОГИКА СТУДКАЛЕНДАРЯ
+        // ==========================================
+        function getCurrentCalendarWeekNumber() {
+            if (!state.currentAccount || state.currentAccount.scheduleType === 1) return 1;
+            const now = new Date();
+            const startOfYear = new Date(now.getFullYear(), 0, 1);
+            const pastDays = Math.floor((now - startOfYear) / 86400000);
+            const weekNum = Math.ceil((pastDays + startOfYear.getDay() + 1) / 7);
+            return (weekNum % 2 === 1) ? 1 : 2;
         }
 
         function updateScheduleControlsUI() {
@@ -872,7 +1436,6 @@
             const btn1 = document.getElementById('mode-1-week');
             const btn2 = document.getElementById('mode-2-weeks');
             const weekSelector = document.getElementById('week-selector-container');
-
             const activeClass = 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs';
             const inactiveClass = 'text-slate-500 dark:text-slate-400';
 
@@ -890,24 +1453,22 @@
         }
 
         document.getElementById('mode-1-week').addEventListener('click', () => {
-            if (state.currentAccount.scheduleType === 1) return;
             state.currentAccount.scheduleType = 1;
             state.activeWeek = 1;
             state.hasUnsavedChanges = true;
             updateScheduleControlsUI();
             renderDayLessons();
             updateNextLessonWidget();
-            updatePinStatusUI();
+            updateSyncStatusUI();
         });
 
         document.getElementById('mode-2-weeks').addEventListener('click', () => {
-            if (state.currentAccount.scheduleType === 2) return;
             state.currentAccount.scheduleType = 2;
             state.hasUnsavedChanges = true;
             updateScheduleControlsUI();
             renderDayLessons();
             updateNextLessonWidget();
-            updatePinStatusUI();
+            updateSyncStatusUI();
         });
 
         document.getElementById('select-week-1').addEventListener('click', () => {
@@ -922,10 +1483,6 @@
             renderDayLessons();
         });
 
-        document.getElementById('btn-pin-schedule').addEventListener('click', saveScheduleToAccount);
-        document.getElementById('btn-save-profile-pin').addEventListener('click', saveScheduleToAccount);
-
-        // Горизонтальная лента дней недели
         function renderDaysStrip() {
             const container = document.getElementById('mobile-days-nav');
             container.innerHTML = '';
@@ -935,7 +1492,7 @@
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `flex-1 min-w-[48px] py-2.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 ${
+                btn.className = `flex-1 min-w-[46px] py-2.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 ${
                     isSelected
                     ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80'
@@ -970,7 +1527,6 @@
 
             document.getElementById('selected-day-title').textContent = DAYS_OF_WEEK[state.selectedDay];
             document.getElementById('selected-day-count').textContent = lessons.length === 0 ? 'Выходной / нет пар' : `Занятий: ${lessons.length}`;
-
             listEl.innerHTML = '';
 
             if (lessons.length === 0) {
@@ -1018,43 +1574,62 @@
                 btn.addEventListener('click', () => openLessonModal(state.selectedDay, btn.dataset.editId));
             });
             listEl.querySelectorAll('[data-del-id]').forEach(btn => {
-                btn.addEventListener('click', () => deleteLesson(state.selectedDay, btn.dataset.delId));
+                btn.addEventListener('click', () => {
+                    state.currentAccount.scheduleData[weekKey][state.selectedDay] = state.currentAccount.scheduleData[weekKey][state.selectedDay].filter(l => l.id !== btn.dataset.delId);
+                    state.hasUnsavedChanges = true;
+                    updateSyncStatusUI();
+                    renderDayLessons();
+                    updateNextLessonWidget();
+                    showToast('Занятие удалено', 'info');
+                });
             });
-
             lucide.createIcons();
         }
 
-        // Обновление живого виджета следующей пары
+        function findUpcomingLesson() {
+            if (!state.currentAccount) return null;
+            const now = new Date();
+            const jsDay = now.getDay();
+            if (jsDay === 0) return null;
+
+            const dayIndex = jsDay - 1;
+            const weekKey = getCurrentCalendarWeekNumber() === 1 ? 'week1' : 'week2';
+            const lessons = state.currentAccount.scheduleData[weekKey]?.[dayIndex] || [];
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+            const sorted = [...lessons].sort((a, b) => a.start.localeCompare(b.start));
+            for (const lesson of sorted) {
+                const [h, m] = lesson.start.split(':').map(Number);
+                const diff = (h * 60 + m) - currentMinutes;
+                if (diff > 0) {
+                    return { lesson, minutesLeft: diff, dateKey: now.toDateString() };
+                }
+            }
+            return null;
+        }
+
         function updateNextLessonWidget() {
-            const badge = document.getElementById('widget-badge');
-            const timeEl = document.getElementById('widget-time');
-            const subjEl = document.getElementById('widget-subject');
-            const detEl = document.getElementById('widget-details');
+            const badge = document.getElementById('cal-widget-badge');
+            const timeEl = document.getElementById('cal-widget-time');
+            const subjEl = document.getElementById('cal-widget-subject');
+            const detEl = document.getElementById('cal-widget-details');
 
             const upcoming = findUpcomingLesson();
             if (upcoming) {
                 badge.textContent = `Через ${upcoming.minutesLeft} мин.`;
                 timeEl.textContent = `${upcoming.lesson.start} – ${upcoming.lesson.end}`;
                 subjEl.textContent = upcoming.lesson.subject;
-                detEl.innerHTML = `
-                    <span>${upcoming.lesson.type}</span>
-                    <span>•</span>
-                    <span class="font-bold text-white">${upcoming.lesson.room || 'Кабинет не указан'}</span>
-                `;
+                detEl.innerHTML = `<span>${upcoming.lesson.type}</span><span>•</span><span class="font-bold text-white">${upcoming.lesson.room || 'Кабинет не указан'}</span>`;
             } else {
                 badge.textContent = 'На сегодня всё';
                 timeEl.textContent = 'Свободно';
                 subjEl.textContent = 'Следующих пар сегодня нет';
-                detEl.innerHTML = `<span>Можно отдохнуть или подготовиться к завтрашнему дню</span>`;
+                detEl.innerHTML = `<span>Можно переключиться на WordFlow и поучить слова</span>`;
             }
         }
 
-        // ==========================================
-        // 6. ШТОРКА ДОБАВЛЕНИЯ И РЕДАКТИРОВАНИЯ ПАР
-        // ==========================================
         const lessonModal = document.getElementById('lesson-modal');
         const lessonForm = document.getElementById('lesson-form');
-
         document.getElementById('btn-add-lesson-fab').addEventListener('click', () => openLessonModal(state.selectedDay));
         document.getElementById('close-lesson-modal').addEventListener('click', () => lessonModal.classList.add('hidden'));
 
@@ -1066,7 +1641,7 @@
             if (lessonId) {
                 const lesson = state.currentAccount.scheduleData[weekKey][dayIndex].find(l => l.id === lessonId);
                 if (lesson) {
-                    document.getElementById('modal-title').textContent = `Изменить (${DAYS_OF_WEEK[dayIndex]})`;
+                    document.getElementById('lesson-modal-title').textContent = `Изменить (${DAYS_OF_WEEK[dayIndex]})`;
                     document.getElementById('lesson-start').value = lesson.start;
                     document.getElementById('lesson-end').value = lesson.end;
                     document.getElementById('lesson-subject').value = lesson.subject;
@@ -1075,7 +1650,7 @@
                     document.getElementById('lesson-teacher').value = lesson.teacher || '';
                 }
             } else {
-                document.getElementById('modal-title').textContent = `Новая пара (${DAYS_OF_WEEK[dayIndex]})`;
+                document.getElementById('lesson-modal-title').textContent = `Новая пара (${DAYS_OF_WEEK[dayIndex]})`;
                 lessonForm.reset();
                 document.getElementById('lesson-day').value = dayIndex;
                 document.getElementById('lesson-id').value = '';
@@ -1110,66 +1685,480 @@
             }
 
             state.hasUnsavedChanges = true;
-            updatePinStatusUI();
+            updateSyncStatusUI();
             renderDayLessons();
             updateNextLessonWidget();
             lessonModal.classList.add('hidden');
-            showToast('Занятие сохранено. Нажмите «Сохранить» вверху для закрепления.', 'info');
+            showToast('Занятие добавлено', 'success');
         });
 
-        function deleteLesson(dayIndex, lessonId) {
-            const weekKey = state.activeWeek === 1 ? 'week1' : 'week2';
-            state.currentAccount.scheduleData[weekKey][dayIndex] = state.currentAccount.scheduleData[weekKey][dayIndex].filter(l => l.id !== lessonId);
+        // ==========================================
+        // 6. ЛОГИКА WORDFLOW (СЛОВАРЬ И ТРЕНАЖЁР)
+        // ==========================================
+        function getAllWords() {
+            if (!state.currentAccount) return [];
+            return state.currentAccount.catalogs.flatMap(c => c.words);
+        }
+
+        function getActiveCatalog() {
+            return state.currentAccount.catalogs.find(c => c.id === state.selectedCatalogId) || state.currentAccount.catalogs[0];
+        }
+
+        function updateWfProgressWidget() {
+            const allWords = getAllWords();
+            const masteredCount = allWords.filter(w => w.mastered).length;
+            const goal = state.currentAccount.dailyGoal || 10;
+            const done = state.currentAccount.practicedToday || 0;
+            const pct = Math.min(100, Math.round((done / goal) * 100));
+
+            document.getElementById('wf-widget-fraction').textContent = `${done} / ${goal} слов`;
+            document.getElementById('wf-widget-bar').style.width = `${pct}%`;
+            document.getElementById('wf-widget-mastered').textContent = `Выучено всего: ${masteredCount} из ${allWords.length}`;
+            document.getElementById('wf-widget-headline').textContent = done >= goal ? 'Цель дня выполнена!' : `Осталось повторить ${goal - done} сл.`;
+        }
+
+        document.getElementById('btn-wf-quick-train').addEventListener('click', () => switchTab('wf-practice'));
+
+        function renderCatalogsStrip() {
+            const strip = document.getElementById('catalogs-strip');
+            strip.innerHTML = '';
+            state.currentAccount.catalogs.forEach(cat => {
+                const isSelected = cat.id === state.selectedCatalogId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `px-4 py-2.5 rounded-2xl shrink-0 flex items-center gap-2 transition-all active:scale-95 ${
+                    isSelected
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25 font-bold'
+                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80 font-semibold'
+                }`;
+                btn.innerHTML = `<span class="text-xs">${cat.name}</span><span class="text-[10px] px-1.5 py-0.5 rounded-lg ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500'}">${cat.words.length}</span>`;
+                btn.addEventListener('click', () => {
+                    state.selectedCatalogId = cat.id;
+                    renderCatalogsStrip();
+                    renderWordsList();
+                });
+                strip.appendChild(btn);
+            });
+        }
+
+        document.querySelectorAll('.wf-filter-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.wordFilter = btn.dataset.filter;
+                document.querySelectorAll('.wf-filter-chip').forEach(b => {
+                    const active = b.dataset.filter === state.wordFilter;
+                    b.className = `wf-filter-chip py-1.5 rounded-xl text-xs transition-all ${
+                        active ? 'font-bold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300' : 'font-semibold text-slate-500 dark:text-slate-400'
+                    }`;
+                });
+                renderWordsList();
+            });
+        });
+
+        function renderWordsList() {
+            const listEl = document.getElementById('words-list');
+            const catalog = getActiveCatalog();
+            if (!catalog) return;
+
+            let words = catalog.words || [];
+            if (state.wordFilter === 'learning') words = words.filter(w => !w.mastered);
+            if (state.wordFilter === 'mastered') words = words.filter(w => w.mastered);
+
+            document.getElementById('selected-catalog-title').textContent = catalog.name;
+            document.getElementById('selected-catalog-count').textContent = words.length === 0 ? 'Список пуст' : `Слов в списке: ${words.length}`;
+            listEl.innerHTML = '';
+
+            if (words.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-dashed border-slate-200 dark:border-slate-700 text-center">
+                        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Здесь пока нет слов</p>
+                    </div>
+                `;
+                return;
+            }
+
+            words.forEach(word => {
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-xs space-y-2';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" data-speak="${word.term.replace(/"/g, '&quot;')}" class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 active:scale-90 transition-transform">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            </button>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-extrabold text-base leading-tight">${word.term}</h4>
+                                    ${word.pos ? `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 font-semibold">${word.pos}</span>` : ''}
+                                </div>
+                                ${word.transcription ? `<p class="text-xs font-mono text-slate-400">${word.transcription}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" data-toggle-mastered="${word.id}" class="p-2 rounded-xl ${word.mastered ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400' : 'bg-slate-100 text-slate-400 dark:bg-slate-700'} active:scale-90 transition-transform">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" data-edit-word="${word.id}" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 active:scale-90 transition-transform">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" data-del-word="${word.id}" class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 active:scale-90 transition-transform">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400">${word.translation}</p>
+                    ${word.example ? `<p class="text-xs text-slate-500 dark:text-slate-400 italic border-l-2 border-indigo-200 dark:border-indigo-800 pl-2.5">«${word.example}»</p>` : ''}
+                `;
+                listEl.appendChild(card);
+            });
+
+            listEl.querySelectorAll('[data-speak]').forEach(b => b.addEventListener('click', () => speakTerm(b.dataset.speak)));
+            listEl.querySelectorAll('[data-toggle-mastered]').forEach(b => b.addEventListener('click', () => {
+                const w = catalog.words.find(item => item.id === b.dataset.toggleMastered);
+                if (w) {
+                    w.mastered = !w.mastered;
+                    state.hasUnsavedChanges = true;
+                    updateSyncStatusUI();
+                    renderWordsList();
+                    updateWfProgressWidget();
+                }
+            }));
+            listEl.querySelectorAll('[data-edit-word]').forEach(b => b.addEventListener('click', () => openWordModal(b.dataset.editWord)));
+            listEl.querySelectorAll('[data-del-word]').forEach(b => b.addEventListener('click', () => {
+                catalog.words = catalog.words.filter(item => item.id !== b.dataset.delWord);
+                state.hasUnsavedChanges = true;
+                updateSyncStatusUI();
+                renderCatalogsStrip();
+                renderWordsList();
+                updateWfProgressWidget();
+            }));
+            lucide.createIcons();
+        }
+
+        const wordModal = document.getElementById('word-modal');
+        const wordForm = document.getElementById('word-form');
+        const catalogModal = document.getElementById('catalog-modal');
+
+        document.getElementById('btn-add-word-fab').addEventListener('click', () => openWordModal());
+        document.getElementById('close-word-modal').addEventListener('click', () => wordModal.classList.add('hidden'));
+        document.getElementById('btn-add-catalog').addEventListener('click', () => {
+            document.getElementById('catalog-name-input').value = '';
+            catalogModal.classList.remove('hidden');
+        });
+        document.getElementById('close-catalog-modal').addEventListener('click', () => catalogModal.classList.add('hidden'));
+
+        document.getElementById('catalog-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('catalog-name-input').value.trim();
+            if (!name) return;
+            const newCat = { id: 'cat_' + crypto.randomUUID().substring(0, 8), name, words: [] };
+            state.currentAccount.catalogs.push(newCat);
+            state.selectedCatalogId = newCat.id;
             state.hasUnsavedChanges = true;
-            updatePinStatusUI();
-            renderDayLessons();
-            updateNextLessonWidget();
-            showToast('Занятие удалено', 'info');
+            updateSyncStatusUI();
+            renderCatalogsStrip();
+            renderWordsList();
+            catalogModal.classList.add('hidden');
+            showToast(`Каталог «${name}» создан`, 'success');
+        });
+
+        function openWordModal(wordId = null) {
+            const catalog = getActiveCatalog();
+            document.getElementById('word-id').value = wordId || '';
+            if (wordId) {
+                const w = catalog.words.find(item => item.id === wordId);
+                if (w) {
+                    document.getElementById('word-modal-title').textContent = 'Редактировать слово';
+                    document.getElementById('word-term').value = w.term;
+                    document.getElementById('word-translation').value = w.translation;
+                    document.getElementById('word-transcription').value = w.transcription || '';
+                    document.getElementById('word-pos').value = w.pos || 'Сущ.';
+                    document.getElementById('word-example').value = w.example || '';
+                }
+            } else {
+                document.getElementById('word-modal-title').textContent = `Новое слово (${catalog.name})`;
+                wordForm.reset();
+                document.getElementById('word-id').value = '';
+            }
+            wordModal.classList.remove('hidden');
+        }
+
+        wordForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const catalog = getActiveCatalog();
+            const wordId = document.getElementById('word-id').value;
+            const wordObj = {
+                id: wordId || 'w_' + crypto.randomUUID().substring(0, 8),
+                term: document.getElementById('word-term').value.trim(),
+                translation: document.getElementById('word-translation').value.trim(),
+                transcription: document.getElementById('word-transcription').value.trim(),
+                pos: document.getElementById('word-pos').value,
+                example: document.getElementById('word-example').value.trim(),
+                mastered: false
+            };
+
+            if (wordId) {
+                const idx = catalog.words.findIndex(w => w.id === wordId);
+                if (idx !== -1) {
+                    wordObj.mastered = catalog.words[idx].mastered;
+                    catalog.words[idx] = wordObj;
+                }
+            } else {
+                catalog.words.unshift(wordObj);
+            }
+
+            state.hasUnsavedChanges = true;
+            updateSyncStatusUI();
+            renderCatalogsStrip();
+            renderWordsList();
+            updateWfProgressWidget();
+            wordModal.classList.add('hidden');
+            showToast('Слово сохранено!', 'success');
+        });
+
+        // Тренажёр WordFlow
+        document.querySelectorAll('.train-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.trainMode = btn.dataset.mode;
+                document.querySelectorAll('.train-mode-btn').forEach(b => {
+                    const active = b.dataset.mode === state.trainMode;
+                    b.className = `train-mode-btn py-2 rounded-xl text-[11px] transition-all flex flex-col items-center gap-1 ${
+                        active ? 'font-bold bg-indigo-600 text-white shadow-xs' : 'font-semibold text-slate-500 dark:text-slate-400'
+                    }`;
+                });
+                startTrainingSession();
+            });
+        });
+
+        function startTrainingSession() {
+            const catalog = getActiveCatalog();
+            let pool = catalog && catalog.words.length > 0 ? [...catalog.words] : getAllWords();
+            const unmastered = pool.filter(w => !w.mastered);
+            if (unmastered.length > 0) pool = unmastered;
+            state.trainQueue = pool.sort(() => Math.random() - 0.5);
+            state.trainIndex = 0;
+            state.isCardFlipped = false;
+            renderTrainerStage();
+        }
+
+        function recordWordPracticed(word, markMastered = false) {
+            state.currentAccount.practicedToday = (state.currentAccount.practicedToday || 0) + 1;
+            if (markMastered && word) word.mastered = true;
+            state.hasUnsavedChanges = true;
+            updateSyncStatusUI();
+            updateWfProgressWidget();
+            syncUnifiedAccountToCloud(true);
+        }
+
+        function renderTrainerStage() {
+            const stage = document.getElementById('trainer-stage');
+            if (!state.trainQueue || state.trainQueue.length === 0) {
+                stage.innerHTML = `<div class="bg-white dark:bg-slate-800 rounded-3xl p-8 text-center"><p class="text-sm font-bold">Нет слов для тренировки</p></div>`;
+                return;
+            }
+            if (state.trainIndex >= state.trainQueue.length) {
+                stage.innerHTML = `
+                    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl p-8 text-white text-center space-y-4">
+                        <h3 class="font-extrabold text-xl">Сессия завершена!</h3>
+                        <button type="button" id="btn-restart-train" class="w-full py-3.5 rounded-2xl bg-white text-emerald-700 font-bold text-sm">Повторить ещё раз</button>
+                    </div>
+                `;
+                document.getElementById('btn-restart-train').addEventListener('click', startTrainingSession);
+                return;
+            }
+
+            const currentWord = state.trainQueue[state.trainIndex];
+            const counterHeader = `<div class="flex items-center justify-between px-1 text-xs font-semibold text-slate-500"><span>${getActiveCatalog().name}</span><span class="font-mono font-bold text-indigo-600">${state.trainIndex + 1} / ${state.trainQueue.length}</span></div>`;
+
+            if (state.trainMode === 'flashcards') {
+                stage.innerHTML = `
+                    ${counterHeader}
+                    <div class="perspective-1000 h-64 cursor-pointer" id="flashcard-container">
+                        <div id="flashcard-inner" class="relative w-full h-full transform-style-3d ${state.isCardFlipped ? 'rotate-y-180' : ''}">
+                            <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-700/80 shadow-md flex flex-col items-center justify-center text-center">
+                                <button type="button" id="card-speak-btn" class="absolute top-4 right-4 p-2.5 rounded-2xl bg-indigo-50 text-indigo-600"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
+                                <span class="text-[11px] font-bold uppercase text-indigo-500 mb-2">${currentWord.pos || 'Слово'}</span>
+                                <h3 class="text-3xl font-extrabold mb-2">${currentWord.term}</h3>
+                                <p class="text-sm font-mono text-slate-400">${currentWord.transcription || ''}</p>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-indigo-600 text-white rounded-3xl p-6 shadow-md flex flex-col items-center justify-center text-center">
+                                <h3 class="text-2xl font-extrabold mb-3">${currentWord.translation}</h3>
+                                ${currentWord.example ? `<p class="text-xs text-indigo-100 italic bg-white/10 p-3 rounded-2xl">«${currentWord.example}»</p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="btn-card-repeat" class="py-3.5 rounded-2xl bg-amber-100 text-amber-800 font-bold text-sm">Повторить позже</button>
+                        <button type="button" id="btn-card-know" class="py-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-sm">Знаю слово!</button>
+                    </div>
+                `;
+                document.getElementById('flashcard-container').addEventListener('click', (e) => {
+                    if (e.target.closest('#card-speak-btn')) return;
+                    state.isCardFlipped = !state.isCardFlipped;
+                    document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', state.isCardFlipped);
+                });
+                document.getElementById('card-speak-btn').addEventListener('click', (e) => { e.stopPropagation(); speakTerm(currentWord.term); });
+                document.getElementById('btn-card-repeat').addEventListener('click', () => { state.trainQueue.push(currentWord); state.trainIndex++; state.isCardFlipped = false; renderTrainerStage(); });
+                document.getElementById('btn-card-know').addEventListener('click', () => { recordWordPracticed(currentWord, true); state.trainIndex++; state.isCardFlipped = false; renderTrainerStage(); });
+            } else if (state.trainMode === 'quiz') {
+                const distractors = getAllWords().filter(w => w.id !== currentWord.id).sort(() => Math.random() - 0.5).slice(0, 3).map(w => w.translation);
+                while (distractors.length < 3) distractors.push(['Последовательность', 'Преимущество', 'Вдохновение'][distractors.length]);
+                const options = [currentWord.translation, ...distractors].sort(() => Math.random() - 0.5);
+
+                stage.innerHTML = `
+                    ${counterHeader}
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 text-center space-y-2 border border-slate-200/80 dark:border-slate-700/80">
+                        <h3 class="text-2xl font-extrabold">${currentWord.term}</h3>
+                        <p class="text-xs font-mono text-slate-400">${currentWord.transcription || ''}</p>
+                    </div>
+                    <div class="space-y-2">
+                        ${options.map(opt => `<button type="button" data-answer="${opt.replace(/"/g, '&quot;')}" class="quiz-opt-btn w-full p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-left text-sm font-semibold">${opt}</button>`).join('')}
+                    </div>
+                `;
+                document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const isCorrect = btn.dataset.answer === currentWord.translation;
+                        document.querySelectorAll('.quiz-opt-btn').forEach(b => b.disabled = true);
+                        if (isCorrect) {
+                            btn.className = 'w-full p-4 rounded-2xl bg-emerald-600 text-white text-left text-sm font-bold';
+                            recordWordPracticed(currentWord, false);
+                            setTimeout(() => { state.trainIndex++; renderTrainerStage(); }, 700);
+                        } else {
+                            btn.className = 'w-full p-4 rounded-2xl bg-rose-600 text-white text-left text-sm font-bold';
+                            setTimeout(() => { state.trainQueue.push(currentWord); state.trainIndex++; renderTrainerStage(); }, 1100);
+                        }
+                    });
+                });
+            } else {
+                const isListening = state.trainMode === 'listening';
+                if (isListening) setTimeout(() => speakTerm(currentWord.term), 200);
+                stage.innerHTML = `
+                    ${counterHeader}
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 text-center space-y-3 border border-slate-200/80 dark:border-slate-700/80">
+                        ${isListening
+                            ? `<button type="button" id="listen-btn" class="w-16 h-16 rounded-2xl bg-indigo-600 text-white mx-auto flex items-center justify-center"><i data-lucide="volume-2" class="w-8 h-8"></i></button><p class="text-xs text-slate-400">Введите услышанное слово</p>`
+                            : `<h3 class="text-xl font-extrabold">${currentWord.translation}</h3>`
+                        }
+                    </div>
+                    <form id="type-check-form" class="space-y-3">
+                        <input type="text" id="type-check-input" autocomplete="off" required placeholder="Введите слово по-английски..." class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-bold outline-none">
+                        <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Проверить</button>
+                    </form>
+                `;
+                if (isListening) document.getElementById('listen-btn').addEventListener('click', () => speakTerm(currentWord.term));
+                document.getElementById('type-check-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const val = document.getElementById('type-check-input').value.trim().toLowerCase();
+                    if (val === currentWord.term.trim().toLowerCase()) {
+                        showToast(`Верно! ${currentWord.term}`, 'success');
+                        recordWordPracticed(currentWord, true);
+                        state.trainIndex++;
+                        renderTrainerStage();
+                    } else {
+                        showToast(`Правильно: ${currentWord.term}`, 'error');
+                        state.trainQueue.push(currentWord);
+                        state.trainIndex++;
+                        renderTrainerStage();
+                    }
+                });
+            }
+            lucide.createIcons();
         }
 
         // ==========================================
-        // 7. ФАЙЛЫ (.JSON) И СПИСОК УСТРОЙСТВ В ПРОФИЛЕ
+        // 7. ОБЩИЙ ПРОФИЛЬ: ИЗМЕНЕНИЕ ИМЕНИ И ПАРОЛЯ
         // ==========================================
-        document.getElementById('btn-export-file').addEventListener('click', () => {
-            if (!state.currentAccount) return;
+        function renderSharedProfile() {
+            const acc = state.currentAccount;
+            document.getElementById('profile-displayname').textContent = acc.displayName;
+            document.getElementById('profile-meta').textContent = `@${acc.username} • ${acc.group} • ${acc.level}`;
+            document.getElementById('profile-avatar').textContent = acc.displayName.charAt(0).toUpperCase();
+            document.getElementById('profile-admin-tag').classList.toggle('hidden', !acc.isAdmin);
+
+            document.getElementById('settings-displayname').value = acc.displayName;
+            document.getElementById('settings-group').value = acc.group;
+            document.getElementById('settings-level').value = acc.level;
+            document.getElementById('settings-new-password').value = '';
+        }
+
+        document.getElementById('account-settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!firebaseUser || !state.currentAccount) return;
+
+            const newDisplayName = document.getElementById('settings-displayname').value.trim();
+            const newGroup = document.getElementById('settings-group').value.trim() || 'Студент';
+            const newLevel = document.getElementById('settings-level').value;
+            const newPassword = document.getElementById('settings-new-password').value;
+
+            if (!newDisplayName) return showToast('Имя не может быть пустым', 'warning');
+            if (newPassword && newPassword.length < 4) return showToast('Новый пароль минимум 4 символа', 'warning');
+
+            try {
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'unified_accounts', state.currentAccount.username.toLowerCase());
+                const updatePayload = {
+                    displayName: newDisplayName,
+                    group: newGroup,
+                    level: newLevel,
+                    updatedAt: new Date().toISOString()
+                };
+
+                if (newPassword) {
+                    updatePayload.passwordHash = await hashPassword(newPassword);
+                }
+
+                await updateDoc(userRef, updatePayload);
+
+                state.currentAccount.displayName = newDisplayName;
+                state.currentAccount.group = newGroup;
+                state.currentAccount.level = newLevel;
+
+                renderSharedProfile();
+                updateAppHeaderAndNav();
+                showToast(newPassword ? 'Имя и пароль успешно обновлены!' : 'Настройки профиля сохранены!', 'success');
+            } catch (err) {
+                showToast('Ошибка при обновлении профиля', 'error');
+            }
+        });
+
+        // Единый экспорт/импорт (.JSON)
+        document.getElementById('btn-export-unified').addEventListener('click', () => {
             const payload = {
-                app: 'StudCalendarMobile',
-                version: '2.0',
+                app: 'UnifiedStudWordFlow',
                 exportedAt: new Date().toISOString(),
-                owner: state.currentAccount.username,
+                username: state.currentAccount.username,
+                displayName: state.currentAccount.displayName,
                 group: state.currentAccount.group,
+                level: state.currentAccount.level,
                 scheduleType: state.currentAccount.scheduleType,
-                scheduleData: state.currentAccount.scheduleData
+                scheduleData: state.currentAccount.scheduleData,
+                catalogs: state.currentAccount.catalogs
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `schedule_${state.currentAccount.username}.json`;
-            document.body.appendChild(a);
+            a.download = `studhub_${state.currentAccount.username}.json`;
             a.click();
-            document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('Файл расписания скачан в телефон', 'success');
+            showToast('Единый файл данных скачан', 'success');
         });
 
-        document.getElementById('input-import-file').addEventListener('change', (e) => {
+        document.getElementById('input-import-unified').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = async (ev) => {
                 try {
                     const parsed = JSON.parse(ev.target.result);
-                    if (!parsed.scheduleData || !parsed.scheduleData.week1) throw new Error();
-                    state.currentAccount.scheduleType = parsed.scheduleType === 2 ? 2 : 1;
-                    state.currentAccount.scheduleData = parsed.scheduleData;
-                    updateScheduleControlsUI();
+                    if (parsed.scheduleData) state.currentAccount.scheduleData = parsed.scheduleData;
+                    if (parsed.catalogs) state.currentAccount.catalogs = parsed.catalogs;
                     renderDayLessons();
                     updateNextLessonWidget();
-                    await saveScheduleToAccount();
-                    showToast('Файл загружен и закреплён за аккаунтом!', 'success');
+                    renderCatalogsStrip();
+                    renderWordsList();
+                    updateWfProgressWidget();
+                    await syncUnifiedAccountToCloud(false);
                 } catch (err) {
-                    showToast('Неверный формат файла расписания', 'error');
+                    showToast('Неверный формат файла', 'error');
                 } finally {
                     e.target.value = '';
                 }
@@ -1177,208 +2166,290 @@
             reader.readAsText(file);
         });
 
-        function renderProfileDevices() {
-            const listEl = document.getElementById('devices-list');
-            listEl.innerHTML = '';
-            const devices = state.currentAccount?.devices || [];
-            devices.forEach(dev => {
-                const isCurrent = dev.id === state.deviceFingerprint;
-                const row = document.createElement('div');
-                row.className = 'p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 flex items-center justify-between';
-                row.innerHTML = `
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold">${dev.name}</span>
-                            ${isCurrent ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 font-bold">Этот телефон</span>' : ''}
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Вход: ${dev.lastActive}</p>
-                    </div>
-                `;
-                listEl.appendChild(row);
-            });
-        }
-
         // ==========================================
-        // 8. ПУШ-УВЕДОМЛЕНИЯ О СЛЕДУЮЩЕЙ ПАРЕ (MOBILE SW + WEB API)
+        // 8. АДМИН-ПАНЕЛЬ (ПОЛНОЕ УПРАВЛЕНИЕ АККАУНТАМИ)
         // ==========================================
-        let notificationTimerId = null;
+        async function loadAdminUsersList() {
+            if (!firebaseUser || !state.currentAccount?.isAdmin) return;
+            const listEl = document.getElementById('admin-users-list');
+            const statsEl = document.getElementById('admin-stats-text');
+            listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Загрузка базы пользователей...</div>`;
 
-        function initNotificationSystem() {
-            if ('Notification' in window && Notification.permission === 'granted') {
-                state.notificationsEnabled = true;
+            try {
+                // Простое получение всей коллекции согласно правилам безопасности запросов
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'unified_accounts');
+                const snap = await getDocs(colRef);
+                const users = [];
+                snap.forEach(docSnap => users.push(docSnap.data()));
+
+                // Сортировка в памяти: админы сверху, далее по имени
+                users.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0) || a.username.localeCompare(b.username));
+                state.adminUsersCache = users;
+
+                statsEl.textContent = `Всего аккаунтов: ${users.length} • Заблокировано: ${users.filter(u => u.isBlocked).length}`;
+                renderAdminUsersFiltered();
+            } catch (err) {
+                listEl.innerHTML = `<div class="text-center py-6 text-xs text-rose-500">Ошибка загрузки пользователей</div>`;
             }
-            updateNotifUI();
-            startNotificationWatcher();
         }
 
-        function updateNotifUI() {
-            const badge = document.getElementById('notif-permission-badge');
-            const checkbox = document.getElementById('notif-enabled-checkbox');
-            const dot = document.getElementById('nav-notif-dot');
+        function renderAdminUsersFiltered() {
+            const queryText = document.getElementById('admin-search-input').value.trim().toLowerCase();
+            const listEl = document.getElementById('admin-users-list');
+            const filtered = state.adminUsersCache.filter(u =>
+                u.username.toLowerCase().includes(queryText) ||
+                (u.displayName || '').toLowerCase().includes(queryText) ||
+                (u.group || '').toLowerCase().includes(queryText)
+            );
 
-            if (!('Notification' in window)) {
-                badge.textContent = 'Не поддерживается';
-                badge.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-rose-100 text-rose-700';
+            listEl.innerHTML = '';
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Пользователи не найдены</div>`;
                 return;
             }
 
-            const perm = Notification.permission;
-            if (perm === 'granted' && state.notificationsEnabled) {
-                badge.textContent = 'Активно';
-                badge.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
-                checkbox.checked = true;
-                dot.classList.remove('hidden');
-            } else if (perm === 'denied') {
-                badge.textContent = 'Запрещено в настройках';
-                badge.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-rose-100 text-rose-700';
-                checkbox.checked = false;
-                dot.classList.add('hidden');
-            } else {
-                badge.textContent = 'Выключено';
-                badge.className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-amber-100 text-amber-700';
-                checkbox.checked = false;
-                dot.classList.add('hidden');
+            filtered.forEach(u => {
+                const cats = u.catalogs ? JSON.parse(u.catalogs) : [];
+                const wordsCount = cats.reduce((acc, c) => acc + (c.words?.length || 0), 0);
+
+                const card = document.createElement('div');
+                card.className = `bg-white dark:bg-slate-800 rounded-3xl p-4 border ${u.isBlocked ? 'border-rose-300 dark:border-rose-900' : 'border-slate-200/80 dark:border-slate-700/80'} shadow-xs space-y-2.5`;
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h4 class="font-bold text-sm truncate">${u.displayName || u.username}</h4>
+                                ${u.isAdmin ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">ADMIN</span>' : ''}
+                                ${u.isBlocked ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold">БЛОК</span>' : ''}
+                            </div>
+                            <p class="text-xs font-mono text-slate-400">@${u.username} • ${u.group || 'Без группы'}</p>
+                        </div>
+                        <button type="button" data-admin-edit="${u.username}" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs font-bold shrink-0 active:scale-95 transition-transform">
+                            Управлять
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3 text-[11px] text-slate-500 pt-1 border-t border-slate-100 dark:border-slate-700/60">
+                        <span>Уровень: <strong>${u.level || 'B1'}</strong></span>
+                        <span>•</span>
+                        <span>Слов в базе: <strong>${wordsCount}</strong></span>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+
+            listEl.querySelectorAll('[data-admin-edit]').forEach(btn => {
+                btn.addEventListener('click', () => openAdminEditModal(btn.dataset.adminEdit));
+            });
+        }
+
+        document.getElementById('admin-search-input').addEventListener('input', renderAdminUsersFiltered);
+        document.getElementById('btn-admin-refresh').addEventListener('click', loadAdminUsersList);
+
+        const adminEditModal = document.getElementById('admin-edit-modal');
+        document.getElementById('close-admin-edit-modal').addEventListener('click', () => adminEditModal.classList.add('hidden'));
+
+        function openAdminEditModal(targetUsername) {
+            const user = state.adminUsersCache.find(u => u.username.toLowerCase() === targetUsername.toLowerCase());
+            if (!user) return;
+
+            document.getElementById('admin-target-username').value = user.username;
+            document.getElementById('admin-edit-login-label').textContent = `@${user.username}`;
+            document.getElementById('admin-edit-displayname').value = user.displayName || user.username;
+            document.getElementById('admin-edit-group').value = user.group || '';
+            document.getElementById('admin-edit-level').value = user.level || 'English • B1';
+            document.getElementById('admin-edit-password').value = '';
+            document.getElementById('admin-edit-isadmin').checked = Boolean(user.isAdmin);
+            document.getElementById('admin-edit-blocked').checked = Boolean(user.isBlocked);
+
+            adminEditModal.classList.remove('hidden');
+        }
+
+        document.getElementById('admin-edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const targetUsername = document.getElementById('admin-target-username').value;
+            const newDisplayName = document.getElementById('admin-edit-displayname').value.trim();
+            const newGroup = document.getElementById('admin-edit-group').value.trim() || 'Студент';
+            const newLevel = document.getElementById('admin-edit-level').value;
+            const newPass = document.getElementById('admin-edit-password').value.trim();
+            const isAdmin = document.getElementById('admin-edit-isadmin').checked;
+            const isBlocked = document.getElementById('admin-edit-blocked').checked;
+
+            if (targetUsername.toLowerCase() === 'admin' && isBlocked) {
+                return showToast('Нельзя заблокировать главного админа', 'error');
             }
-        }
 
-        function getCurrentCalendarWeekNumber() {
-            if (!state.currentAccount || state.currentAccount.scheduleType === 1) return 1;
-            const now = new Date();
-            const startOfYear = new Date(now.getFullYear(), 0, 1);
-            const pastDays = Math.floor((now - startOfYear) / 86400000);
-            const weekNum = Math.ceil((pastDays + startOfYear.getDay() + 1) / 7);
-            return (weekNum % 2 === 1) ? 1 : 2;
-        }
-
-        function findUpcomingLesson() {
-            if (!state.currentAccount) return null;
-            const now = new Date();
-            const jsDay = now.getDay();
-            if (jsDay === 0) return null;
-
-            const dayIndex = jsDay - 1;
-            const weekKey = getCurrentCalendarWeekNumber() === 1 ? 'week1' : 'week2';
-            const lessons = state.currentAccount.scheduleData[weekKey]?.[dayIndex] || [];
-            const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-            const sorted = [...lessons].sort((a, b) => a.start.localeCompare(b.start));
-            for (const lesson of sorted) {
-                const [h, m] = lesson.start.split(':').map(Number);
-                const diff = (h * 60 + m) - currentMinutes;
-                if (diff > 0) {
-                    return { lesson, minutesLeft: diff, dateKey: now.toDateString() };
+            try {
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'unified_accounts', targetUsername.toLowerCase());
+                const payload = {
+                    displayName: newDisplayName,
+                    group: newGroup,
+                    level: newLevel,
+                    isAdmin,
+                    isBlocked,
+                    updatedAt: new Date().toISOString()
+                };
+                if (newPass) {
+                    payload.passwordHash = await hashPassword(newPass);
                 }
-            }
-            return null;
-        }
 
-        async function sendLessonPushNotification(lesson, minutesLeft = null) {
-            const roomText = lesson.room ? `в кабинете ${lesson.room}` : 'аудитория не указана';
-            const timePrefix = minutesLeft !== null ? `Через ${minutesLeft} мин. (${lesson.start}) — ` : `Начало в ${lesson.start} — `;
-            const title = `Следующая пара: ${lesson.subject}`;
-            const body = `${timePrefix}${lesson.type}, ${roomText}.`;
+                await updateDoc(userRef, payload);
 
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try {
-                    // На мобильных устройствах приоритетно используем ServiceWorkerRegistration.showNotification
-                    if ('serviceWorker' in navigator) {
-                        const reg = await navigator.serviceWorker.getRegistration();
-                        if (reg) {
-                            await reg.showNotification(title, {
-                                body: body,
-                                vibrate: [200, 100, 200],
-                                tag: `lesson_${lesson.id}`
-                            });
-                        } else {
-                            new Notification(title, { body, tag: `lesson_${lesson.id}` });
-                        }
-                    } else {
-                        new Notification(title, { body, tag: `lesson_${lesson.id}` });
-                    }
-                } catch (e) {
-                    console.error(e);
+                // Если админ редактировал самого себя — обновляем локальный стейт
+                if (targetUsername.toLowerCase() === state.currentAccount.username.toLowerCase()) {
+                    state.currentAccount.displayName = newDisplayName;
+                    state.currentAccount.group = newGroup;
+                    state.currentAccount.level = newLevel;
+                    state.currentAccount.isAdmin = isAdmin;
+                    updateAppHeaderAndNav();
                 }
-            }
-            showToast(`${title} (${roomText})`, 'info');
-        }
 
-        function startNotificationWatcher() {
-            if (notificationTimerId) clearInterval(notificationTimerId);
-            notificationTimerId = setInterval(() => {
+                adminEditModal.classList.add('hidden');
+                showToast(`Аккаунт @${targetUsername} обновлён`, 'success');
+                await loadAdminUsersList();
+            } catch (err) {
+                showToast('Ошибка сохранения изменений', 'error');
+            }
+        });
+
+        document.getElementById('btn-admin-reset-schedule').addEventListener('click', async () => {
+            const targetUsername = document.getElementById('admin-target-username').value;
+            try {
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'unified_accounts', targetUsername.toLowerCase());
+                await updateDoc(userRef, { scheduleData: JSON.stringify(createEmptySchedule()) });
+                showToast(`Расписание @${targetUsername} очищено`, 'info');
+                await loadAdminUsersList();
+            } catch (e) {}
+        });
+
+        document.getElementById('btn-admin-reset-words').addEventListener('click', async () => {
+            const targetUsername = document.getElementById('admin-target-username').value;
+            try {
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'unified_accounts', targetUsername.toLowerCase());
+                await updateDoc(userRef, { catalogs: JSON.stringify(createDefaultCatalogs()), practicedToday: 0 });
+                showToast(`Словари @${targetUsername} сброшены`, 'info');
+                await loadAdminUsersList();
+            } catch (e) {}
+        });
+
+        document.getElementById('btn-admin-delete-user').addEventListener('click', async () => {
+            const targetUsername = document.getElementById('admin-target-username').value;
+            if (targetUsername.toLowerCase() === 'admin') {
+                return showToast('Главного администратора удалить нельзя', 'error');
+            }
+            if (targetUsername.toLowerCase() === state.currentAccount.username.toLowerCase()) {
+                return showToast('Нельзя удалить собственный активный аккаунт', 'error');
+            }
+
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'unified_accounts', targetUsername.toLowerCase()));
+                adminEditModal.classList.add('hidden');
+                showToast(`Аккаунт @${targetUsername} полностью удалён`, 'success');
+                await loadAdminUsersList();
+            } catch (err) {
+                showToast('Ошибка удаления аккаунта', 'error');
+            }
+        });
+
+        // ==========================================
+        // 9. ПУШ-УВЕДОМЛЕНИЯ ДЛЯ ОБОИХ ПРИЛОЖЕНИЙ
+        // ==========================================
+        let mainWatcherTimer = null;
+        let wfPushTimer = null;
+
+        function startBackgroundWatchers() {
+            if (mainWatcherTimer) clearInterval(mainWatcherTimer);
+            mainWatcherTimer = setInterval(() => {
                 updateNextLessonWidget();
-                if (!state.notificationsEnabled || !state.currentAccount) return;
+                if (!state.calNotifEnabled || !state.currentAccount) return;
                 if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
                 const upcoming = findUpcomingLesson();
                 if (!upcoming) return;
-
-                const uniqueKey = `${upcoming.dateKey}_${upcoming.lesson.id}`;
-                if (upcoming.minutesLeft <= state.notifLeadMinutes && !state.notifiedLessonsToday.has(uniqueKey)) {
-                    state.notifiedLessonsToday.add(uniqueKey);
-                    sendLessonPushNotification(upcoming.lesson, upcoming.minutesLeft);
+                const key = `${upcoming.dateKey}_${upcoming.lesson.id}`;
+                if (upcoming.minutesLeft <= state.calNotifLeadMinutes && !state.notifiedLessonsToday.has(key)) {
+                    state.notifiedLessonsToday.add(key);
+                    new Notification(`Через ${upcoming.minutesLeft} мин: ${upcoming.lesson.subject}`, {
+                        body: `${upcoming.lesson.type}, ${upcoming.lesson.room || 'ауд. не указана'}`
+                    });
                 }
-            }, 20000);
+            }, 25000);
+
+            if (wfPushTimer) clearInterval(wfPushTimer);
+            wfPushTimer = setInterval(() => {
+                if (!state.wfNotifEnabled || !state.currentAccount) return;
+                if (!('Notification' in window) || Notification.permission !== 'granted') return;
+                sendRandomWordPush();
+            }, state.wfNotifInterval * 60 * 1000);
         }
 
-        document.getElementById('notif-enabled-checkbox').addEventListener('change', async (e) => {
-            const wantEnabled = e.target.checked;
-            if (wantEnabled) {
-                if (!('Notification' in window)) {
-                    e.target.checked = false;
-                    return showToast('Уведомления не поддерживаются', 'error');
-                }
-                if (Notification.permission === 'default') {
+        function sendRandomWordPush() {
+            const words = getAllWords();
+            if (words.length === 0) return;
+            const unmastered = words.filter(w => !w.mastered);
+            const pool = unmastered.length > 0 ? unmastered : words;
+            const w = pool[Math.floor(Math.random() * pool.length)];
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(`WordFlow: ${w.term}`, { body: `Перевод: ${w.translation}` });
+            }
+            showToast(`${w.term} — ${w.translation}`, 'info');
+        }
+
+        document.getElementById('cal-notif-checkbox').addEventListener('change', async (e) => {
+            if (e.target.checked) {
+                if ('Notification' in window && Notification.permission !== 'granted') {
                     const perm = await Notification.requestPermission();
-                    if (perm !== 'granted') {
-                        e.target.checked = false;
-                        updateNotifUI();
-                        return showToast('Разрешение не выдано', 'warning');
-                    }
-                } else if (Notification.permission === 'denied') {
-                    e.target.checked = false;
-                    updateNotifUI();
-                    return showToast('Разрешите пуши в настройках телефона', 'error');
+                    if (perm !== 'granted') { e.target.checked = false; return; }
                 }
-                state.notificationsEnabled = true;
-                showToast('Пуш-уведомления включены!', 'success');
+                state.calNotifEnabled = true;
+                document.getElementById('cal-notif-badge').textContent = 'Активно';
+                showToast('Пуши расписания включены', 'success');
             } else {
-                state.notificationsEnabled = false;
-                showToast('Пуш-уведомления выключены', 'info');
+                state.calNotifEnabled = false;
+                document.getElementById('cal-notif-badge').textContent = 'Выключено';
             }
-            updateNotifUI();
         });
 
-        document.getElementById('notif-lead-time').addEventListener('change', (e) => {
-            state.notifLeadMinutes = parseInt(e.target.value, 10) || 10;
-            showToast(`Напоминание за ${state.notifLeadMinutes} мин. до пары`, 'info');
+        document.getElementById('cal-notif-lead-time').addEventListener('change', (e) => {
+            state.calNotifLeadMinutes = parseInt(e.target.value, 10) || 10;
         });
 
-        document.getElementById('btn-test-notif').addEventListener('click', async () => {
-            if (!('Notification' in window)) return showToast('Пуши не поддерживаются', 'error');
-
-            if (Notification.permission !== 'granted') {
-                const perm = await Notification.requestPermission();
-                if (perm !== 'granted') {
-                    updateNotifUI();
-                    return showToast('Разрешите уведомления для проверки', 'warning');
-                }
-                state.notificationsEnabled = true;
-                updateNotifUI();
+        document.getElementById('btn-test-cal-notif').addEventListener('click', async () => {
+            if ('Notification' in window && Notification.permission !== 'granted') {
+                await Notification.requestPermission();
             }
-
             const upcoming = findUpcomingLesson();
-            if (upcoming) {
-                sendLessonPushNotification(upcoming.lesson, upcoming.minutesLeft);
-            } else {
-                const sampleLesson = state.currentAccount?.scheduleData?.week1?.[state.selectedDay]?.[0] || {
-                    id: 'test',
-                    start: '10:45',
-                    subject: 'Программирование',
-                    type: 'Лекция',
-                    room: 'Ауд. 205'
-                };
-                sendLessonPushNotification(sampleLesson, null);
+            const subj = upcoming ? upcoming.lesson.subject : 'Программирование';
+            showToast(`Следующая пара: ${subj}`, 'info');
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(`СтудКалендарь: ${subj}`, { body: 'Напоминание о занятии' });
             }
+        });
+
+        document.getElementById('wf-notif-checkbox').addEventListener('change', async (e) => {
+            if (e.target.checked) {
+                if ('Notification' in window && Notification.permission !== 'granted') {
+                    const perm = await Notification.requestPermission();
+                    if (perm !== 'granted') { e.target.checked = false; return; }
+                }
+                state.wfNotifEnabled = true;
+                startBackgroundWatchers();
+                showToast('Пуш-слова включены', 'success');
+            } else {
+                state.wfNotifEnabled = false;
+            }
+        });
+
+        document.getElementById('wf-notif-interval').addEventListener('change', (e) => {
+            state.wfNotifInterval = parseInt(e.target.value, 10) || 30;
+            startBackgroundWatchers();
+        });
+
+        document.getElementById('btn-test-wf-notif').addEventListener('click', async () => {
+            if ('Notification' in window && Notification.permission !== 'granted') {
+                await Notification.requestPermission();
+            }
+            sendRandomWordPush();
         });
 
         window.addEventListener('load', initApp);
