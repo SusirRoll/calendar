@@ -121,7 +121,7 @@
             <div class="mt-5 p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center gap-2.5">
                 <i data-lucide="lock" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                 <p class="text-[11px] text-emerald-800 dark:text-emerald-300 leading-tight">
-                    Пароли защищены PBKDF2 (100 000 итераций) с индивидуальной солью, а все учебные данные шифруются ключом AES-GCM 256-bit.
+                    Пароли проверяются через PBKDF2 с индивидуальной солью; данные учебного хранилища шифруются AES-GCM на устройстве перед отправкой в облако.
                 </p>
             </div>
         </div>
@@ -421,12 +421,12 @@
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
                                 <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-                                <span>Сквозное шифрование аккаунта активно</span>
+                                <span>Локальное шифрование хранилища</span>
                             </h3>
                             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600 text-white">AES-256</span>
                         </div>
                         <p class="text-[11px] text-emerald-800 dark:text-emerald-300 leading-relaxed">
-                            Расписание, конспекты и карточки шифруются на вашем устройстве ключом AES-GCM (производным от пароля и криптосоли PBKDF2) до отправки в облако. Без вашего пароля данные невозможно расшифровать.
+                            Учебные данные шифруются в браузере перед отправкой в Firestore. Фактическая безопасность облачного доступа также зависит от правильно настроенных Firebase Authentication и Firestore Security Rules.
                         </p>
                     </div>
 
@@ -457,34 +457,23 @@
                         </form>
                     </div>
 
-                    <!-- Локальный API-ключ Google Gemini (в хранилище браузера) -->
-                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-3.5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="font-bold text-sm flex items-center gap-2">
-                                <i data-lucide="key-round" class="w-4 h-4 text-violet-500"></i>
-                                <span>Ключ Google Gemini API</span>
-                            </h3>
-                            <span id="gemini-key-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300">Не задан</span>
+                    <!-- Настройки подключения ИИ -->
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+                        <h3 class="font-bold text-sm flex items-center gap-2">
+                            <i data-lucide="bot" class="w-4 h-4 text-indigo-500"></i>
+                            <span>Искусственный интеллект (Gemini)</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">Вставьте API-ключ Gemini. Он будет сохранён только в этом браузере на этом устройстве. Для публичного сайта безопаснее подключить серверный прокси: ключ, сохранённый в браузере, технически можно извлечь.</p>
+                        <div>
+                            <label for="settings-gemini-key" class="block text-xs font-semibold text-slate-500 mb-1">API-ключ Gemini</label>
+                            <input type="password" id="settings-gemini-key" autocomplete="off" placeholder="Вставьте ключ Gemini (AIza...)" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                            Ключ сохраняется <strong>только локально в папке профиля вашего браузера</strong> (LocalStorage) на этом устройстве, не записывается в код файла и не передаётся в облачную базу данных.
-                        </p>
-                        <form id="gemini-key-form" class="space-y-2.5">
-                            <div class="relative">
-                                <input type="password" id="settings-gemini-key" autocomplete="off" placeholder="AIzaSy..." class="w-full pl-3.5 pr-10 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 text-sm font-mono outline-none focus:ring-2 focus:ring-violet-500">
-                                <button type="button" id="btn-toggle-gemini-key-vis" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" title="Показать / скрыть ключ">
-                                    <i data-lucide="eye" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button type="submit" class="py-2.5 px-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-sm active:scale-[0.98] transition-all">
-                                    Сохранить в браузере
-                                </button>
-                                <button type="button" id="btn-clear-gemini-key" class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold active:scale-[0.98] transition-all">
-                                    Удалить ключ
-                                </button>
-                            </div>
-                        </form>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="btn-save-gemini-key" class="py-2.5 rounded-2xl bg-indigo-600 text-white text-xs font-bold">Сохранить ключ</button>
+                            <button type="button" id="btn-test-gemini-key" class="py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-700 text-xs font-bold">Проверить ключ</button>
+                        </div>
+                        <button type="button" id="btn-clear-gemini-key" class="text-xs font-semibold text-rose-600">Удалить сохранённый ключ</button>
+                        <p id="gemini-key-status" class="text-[11px] text-slate-500" aria-live="polite">Ключ не настроен.</p>
                     </div>
 
                     <!-- Единая резервная копия -->
@@ -1005,33 +994,31 @@
         // ==========================================
         // 5. ИНИЦИАЛИЗАЦИЯ, АВТОРИЗАЦИЯ И ЗАЩИТА СЕССИИ
         // ==========================================
+        // Совместимость со старой версией: создаём стандартную запись администратора,
+        // только если её ещё нет. После первого входа обязательно смените пароль.
         async function ensureDefaultAdminAccount() {
             if (!firebaseUser) return;
-            try {
-                const adminRef = doc(db, 'artifacts', appId, 'public', 'data', 'studhub_accounts', 'admin');
-                const snap = await getDoc(adminRef);
-                if (!snap.exists()) {
-                    const salt = generateRandomSalt();
-                    const { authHash, aesKey } = await deriveUserSecrets('admin123', salt);
-                    const vault = {
-                        scheduleType: 1,
-                        scheduleData: createEmptySchedule(),
-                        subjectTabs: createDefaultSubjectTabs()
-                    };
-                    const encryptedVault = await encryptPayload(vault, aesKey);
-                    await setDoc(adminRef, {
-                        username: 'admin',
-                        displayName: 'Администратор СтудХаб',
-                        group: 'Администрация',
-                        salt,
-                        authHash,
-                        encryptedVault,
-                        isAdmin: true,
-                        isBlocked: false,
-                        createdAt: new Date().toISOString()
-                    });
-                }
-            } catch (e) {}
+            const adminRef = doc(db, 'artifacts', appId, 'public', 'data', 'studhub_accounts', 'admin');
+            const snap = await getDoc(adminRef);
+            if (snap.exists()) return;
+            const salt = generateRandomSalt();
+            const { authHash, aesKey } = await deriveUserSecrets('admin123', salt);
+            const vault = {
+                scheduleType: 1,
+                scheduleData: createEmptySchedule(),
+                subjectTabs: createDefaultSubjectTabs()
+            };
+            await setDoc(adminRef, {
+                username: 'admin',
+                displayName: 'Администратор СтудХаб',
+                group: 'Администрация',
+                salt,
+                authHash,
+                encryptedVault: await encryptPayload(vault, aesKey),
+                isAdmin: true,
+                isBlocked: false,
+                createdAt: new Date().toISOString()
+            });
         }
 
         async function initApp() {
@@ -1226,8 +1213,8 @@
             const group = document.getElementById('auth-group').value.trim() || 'Студент';
             const rememberDevice = document.getElementById('remember-device').checked;
 
-            if (username.length < 3) return showToast('Логин должен быть от 3 символов', 'warning');
-            if (password.length < 4) return showToast('Пароль должен быть от 4 символов', 'warning');
+            if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return showToast('Логин: 3–32 символа, только латиница, цифры, точка, дефис и _', 'warning');
+            if (password.length < 8) return showToast('Пароль должен быть не короче 8 символов', 'warning');
 
             authSubmitBtn.disabled = true;
             try {
@@ -2163,34 +2150,17 @@
         // ==========================================
         // 9. ИИ-НАСТАВНИК (GEMINI 3 FLASH API)
         // ==========================================
-        const GEMINI_STORAGE_KEY = 'studhub_local_gemini_api_key';
-
-        function getBrowserGeminiApiKey() {
-            try {
-                return (localStorage.getItem(GEMINI_STORAGE_KEY) || '').trim();
-            } catch (e) {
-                return '';
-            }
-        }
-
-        function setBrowserGeminiApiKey(key) {
-            try {
-                const cleanKey = (key || '').trim();
-                if (cleanKey) {
-                    localStorage.setItem(GEMINI_STORAGE_KEY, cleanKey);
-                } else {
-                    localStorage.removeItem(GEMINI_STORAGE_KEY);
-                }
-            } catch (e) {}
+        // Ключ задаётся пользователем в настройках и хранится локально в браузере.
+        function getGeminiApiKey() {
+            return localStorage.getItem('studhub_gemini_api_key') || '';
         }
 
         async function callGeminiAI(parts, responseMimeType = null) {
-            const apiKey = getBrowserGeminiApiKey();
+            const apiKey = getGeminiApiKey();
             if (!apiKey) {
-                throw new Error('NO_API_KEY');
+                throw new Error('Добавьте API-ключ Gemini в разделе Профиль → настройки ИИ.');
             }
-
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
             const payload = {
                 contents: [{ role: 'user', parts }],
                 generationConfig: {
@@ -2206,21 +2176,12 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            if (!resp.ok) {
-                const errData = await resp.json().catch(() => ({}));
-                throw new Error(errData?.error?.message || `Ошибка API (${resp.status})`);
-            }
+            if (!resp.ok) throw new Error('Ошибка обращения к ИИ');
             const data = await resp.json();
             return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
         }
 
         async function aiCreateSubjectTabsFromSchedule() {
-            if (!getBrowserGeminiApiKey()) {
-                showToast('Укажите ключ Google Gemini API в разделе «Аккаунт»', 'warning');
-                switchTab('shared-profile');
-                return;
-            }
-
             const allLessons = [];
             ['week1', 'week2'].forEach(wk => {
                 for (let d = 0; d < 6; d++) {
@@ -2280,10 +2241,265 @@
                 showToast(`ИИ создал приложения по предметам (новых: ${createdCount})!`, 'success');
                 launchApp('subject');
             } catch (err) {
-                showToast(err.message === 'NO_API_KEY' ? 'Укажите ключ Gemini в настройках аккаунта' : 'Не удалось сгенерировать вкладки через ИИ', 'error');
+                showToast('Не удалось сгенерировать вкладки через ИИ', 'error');
             }
         }
-// ... existing code ... -->
+
+        document.getElementById('btn-cal-ai-make-tabs').addEventListener('click', aiCreateSubjectTabsFromSchedule);
+
+        document.getElementById('btn-cal-ai-from-file').addEventListener('click', () => {
+            launchApp('ai');
+            document.getElementById('ai-prompt-input').value = 'Составь расписание занятий из прикреплённого файла и добавь его в мой календарь.';
+            document.getElementById('ai-file-input').click();
+        });
+
+        document.getElementById('btn-ai-subject-notes').addEventListener('click', () => {
+            const tab = getActiveSubjectTab();
+            launchApp('ai');
+            document.getElementById('ai-prompt-input').value = `Разбери мой конспект по предмету «${tab.name}», выдели главное и создай карточки для запоминания: `;
+            document.getElementById('ai-prompt-input').focus();
+        });
+
+        document.querySelectorAll('[data-ai-preset]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const preset = btn.dataset.aiPreset;
+                const input = document.getElementById('ai-prompt-input');
+                if (preset === 'schedule_file') {
+                    input.value = 'Извлеки расписание пар из прикреплённого файла и добавь в мой календарь.';
+                    document.getElementById('ai-file-input').click();
+                } else if (preset === 'notes_breakdown') {
+                    input.value = 'Разбери конспект простым языком, составь план и выдели основные формулы/термины: ';
+                    input.focus();
+                } else if (preset === 'auto_tabs') {
+                    aiCreateSubjectTabsFromSchedule();
+                }
+            });
+        });
+
+        document.getElementById('ai-file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('Файл слишком большой. Максимальный размер — 10 МБ.', 'warning');
+                e.target.value = '';
+                return;
+            }
+
+            const isText = file.type.startsWith('text/') || /\.(txt|csv|md|json)$/i.test(file.name);
+            const reader = new FileReader();
+
+            if (isText) {
+                reader.onload = (ev) => {
+                    state.aiPendingFile = {
+                        name: file.name,
+                        mimeType: file.type || 'text/plain',
+                        textContent: ev.target.result
+                    };
+                    document.getElementById('ai-attachment-name').textContent = file.name;
+                    document.getElementById('ai-attachment-preview').classList.remove('hidden');
+                };
+                reader.readAsText(file);
+            } else {
+                reader.onload = (ev) => {
+                    const base64Data = ev.target.result.split(',')[1];
+                    state.aiPendingFile = {
+                        name: file.name,
+                        mimeType: file.type || 'application/octet-stream',
+                        base64Data
+                    };
+                    document.getElementById('ai-attachment-name').textContent = file.name;
+                    document.getElementById('ai-attachment-preview').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+            e.target.value = '';
+        });
+
+        document.getElementById('btn-remove-attachment').addEventListener('click', () => {
+            state.aiPendingFile = null;
+            document.getElementById('ai-attachment-preview').classList.add('hidden');
+        });
+
+        document.getElementById('btn-clear-ai-chat').addEventListener('click', () => {
+            state.aiMessages = [{
+                role: 'ai',
+                text: 'Чат очищен. Прикрепите файл расписания, вставьте текст конспекта или задайте любой учебный вопрос!'
+            }];
+            renderAiChatMessages();
+        });
+
+        function renderAiChatMessages() {
+            const box = document.getElementById('ai-chat-messages');
+            box.innerHTML = '';
+            state.aiMessages.forEach((msg, idx) => {
+                const isUser = msg.role === 'user';
+                const wrap = document.createElement('div');
+                wrap.className = `flex flex-col ${isUser ? 'items-end' : 'items-start'}`;
+
+                let actionBtnHtml = '';
+                if (msg.extractedSchedule && msg.extractedSchedule.length > 0) {
+                    actionBtnHtml += `
+                        <button type="button" data-apply-schedule="${idx}" class="mt-2.5 w-full py-2 px-3 rounded-xl bg-indigo-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-transform">
+                            <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+                            <span>Добавить ${msg.extractedSchedule.length} пар в календарь</span>
+                        </button>
+                    `;
+                }
+                if (msg.extractedCards && msg.extractedCards.length > 0) {
+                    actionBtnHtml += `
+                        <button type="button" data-apply-cards="${idx}" class="mt-2 w-full py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-transform">
+                            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                            <span>Сохранить ${msg.extractedCards.length} карточек в предмет</span>
+                        </button>
+                    `;
+                }
+
+                wrap.innerHTML = `
+                    <div class="max-w-[88%] rounded-3xl p-3.5 text-xs leading-relaxed shadow-xs selectable-text ${
+                        isUser
+                        ? 'bg-indigo-600 text-white rounded-br-md'
+                        : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700/80 rounded-bl-md'
+                    }">
+                        ${msg.fileName ? `<div class="mb-1.5 px-2 py-1 rounded-lg bg-black/15 text-[10px] font-semibold flex items-center gap-1"><i data-lucide="paperclip" class="w-3 h-3"></i>${escapeHtml(msg.fileName)}</div>` : ''}
+                        <div class="whitespace-pre-wrap">${escapeHtml(msg.text)}</div>
+                        ${actionBtnHtml}
+                    </div>
+                `;
+                box.appendChild(wrap);
+            });
+
+            box.querySelectorAll('[data-apply-schedule]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const msg = state.aiMessages[parseInt(btn.dataset.applySchedule)];
+                    if (!msg?.extractedSchedule) return;
+
+                    msg.extractedSchedule.forEach(item => {
+                        const dayIdx = Math.min(5, Math.max(0, parseInt(item.dayIndex ?? 0)));
+                        const weekKey = item.week === 2 ? 'week2' : 'week1';
+                        if (weekKey === 'week2') state.currentAccount.scheduleType = 2;
+
+                        state.currentAccount.scheduleData[weekKey][dayIdx].push({
+                            id: crypto.randomUUID(),
+                            start: item.start || '09:00',
+                            end: item.end || '10:35',
+                            subject: item.subject || 'Занятие',
+                            type: item.type || 'Лекция',
+                            room: item.room || '',
+                            teacher: item.teacher || ''
+                        });
+                    });
+
+                    state.hasUnsavedChanges = true;
+                    updateScheduleControlsUI();
+                    renderDayLessons();
+                    updateNextLessonWidget();
+                    updateSyncStatusUI();
+                    showToast(`В календарь добавлено пар: ${msg.extractedSchedule.length}`, 'success');
+                    launchApp('calendar');
+                });
+            });
+
+            box.querySelectorAll('[data-apply-cards]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const msg = state.aiMessages[parseInt(btn.dataset.applyCards)];
+                    if (!msg?.extractedCards) return;
+
+                    const subjName = msg.targetSubject || 'Конспекты ИИ';
+                    let targetTab = state.currentAccount.subjectTabs.find(t =>
+                        t.name.toLowerCase().includes(subjName.toLowerCase()) ||
+                        subjName.toLowerCase().includes(t.name.toLowerCase())
+                    );
+                    if (!targetTab) {
+                        targetTab = {
+                            id: 'subj_' + crypto.randomUUID().substring(0, 8),
+                            name: subjName,
+                            icon: 'sparkles',
+                            theme: 'from-violet-600 to-indigo-700',
+                            desc: 'Материалы, разобранные ИИ-наставником',
+                            items: []
+                        };
+                        state.currentAccount.subjectTabs.push(targetTab);
+                    }
+
+                    msg.extractedCards.forEach(c => {
+                        targetTab.items.unshift({
+                            id: 'ai_' + crypto.randomUUID().substring(0, 8),
+                            front: c.front || 'Тезис',
+                            back: c.back || '',
+                            tag: c.tag || 'Конспект',
+                            hint: c.hint || 'Разбор ИИ',
+                            mastered: false
+                        });
+                    });
+
+                    state.hasUnsavedChanges = true;
+                    updateSyncStatusUI();
+                    showToast(`Карточки сохранены в приложение «${targetTab.name}»!`, 'success');
+                    launchApp('subject', targetTab.id);
+                });
+            });
+
+            box.scrollTop = box.scrollHeight;
+            lucide.createIcons();
+        }
+
+        document.getElementById('ai-chat-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const inputEl = document.getElementById('ai-prompt-input');
+            const sendBtn = document.getElementById('btn-ai-send');
+            const userText = inputEl.value.trim();
+            const fileObj = state.aiPendingFile;
+
+            if (!userText && !fileObj) return;
+
+            state.aiMessages.push({
+                role: 'user',
+                text: userText || 'Проанализируй прикреплённый файл.',
+                fileName: fileObj ? fileObj.name : null
+            });
+
+            inputEl.value = '';
+            state.aiPendingFile = null;
+            document.getElementById('ai-attachment-preview').classList.add('hidden');
+            renderAiChatMessages();
+
+            sendBtn.disabled = true;
+            state.aiMessages.push({ role: 'ai', text: 'Думаю и анализирую материалы...' });
+            renderAiChatMessages();
+
+            try {
+                const systemPrompt = `Ты умный ИИ-наставник в студенческом приложении «СтудХаб». Помогай студенту разбирать конспекты, решать задачи по математике, физике, химии, английскому, черчению и информатике, а также извлекать расписание занятий из любых файлов.
+Верни ответ СТРОГО в виде валидного JSON объекта следующей структуры:
+{
+  "reply": "Подробный, понятный и структурированный ответ студенту на русском языке",
+  "schedule": [
+    {"dayIndex": 0, "week": 1, "start": "09:00", "end": "10:35", "subject": "Название", "type": "Лекция", "room": "Ауд.", "teacher": "ФИО"}
+  ],
+  "targetSubject": "Название предмета (например Математика, Физика, Английский)",
+  "cards": [
+    {"front": "Термин / Формула / Вопрос", "back": "Краткий и точный ответ / определение", "tag": "Формула или Конспект", "hint": "Подсказка"}
+  ]
+}
+Правила:
+- dayIndex: 0 = Понедельник, 1 = Вторник, 2 = Среда, 3 = Четверг, 4 = Пятница, 5 = Суббота.
+- Заполняй массив "schedule" ТОЛЬКО если пользователь прислал расписание или попросил создать календарь. Иначе оставь [].
+- Заполняй массив "cards" (3-6 карточек), если пользователь прислал конспект, текст или попросил объяснить тему для запоминания. Иначе оставь [].`;
+
+                const parts = [{ text: systemPrompt + `\n\nЗапрос студента: ${userText || 'Извлеки расписание или разбери учебный файл.'}` }];
+
+                if (fileObj) {
+                    if (fileObj.textContent) {
+                        parts.push({ text: `\n\nСодержимое файла (${fileObj.name}):\n${fileObj.textContent.substring(0, 25000)}` });
+                    } else if (fileObj.base64Data) {
+                        parts.push({
+                            inlineData: {
+                                mimeType: fileObj.mimeType,
+                                data: fileObj.base64Data
+                            }
+                        });
+                    }
+                }
+
                 const rawResponse = await callGeminiAI(parts, 'application/json');
                 const parsed = JSON.parse(rawResponse.replace(/```json|```/g, '').trim());
 
@@ -2297,12 +2513,9 @@
                 });
             } catch (err) {
                 state.aiMessages.pop();
-                const isMissingKey = err.message === 'NO_API_KEY';
                 state.aiMessages.push({
                     role: 'ai',
-                    text: isMissingKey
-                        ? 'Ключ Google Gemini API ещё не добавлен. Откройте вкладку «Аккаунт» внизу экрана и сохраните ваш ключ в локальное хранилище браузера.'
-                        : `Не удалось выполнить запрос (${err.message}). Проверьте правильность API-ключа Gemini в настройках аккаунта и подключение к сети.`
+                    text: 'Не удалось обработать запрос. Проверьте подключение к интернету или попробуйте отправить текст конспекта ещё раз.'
                 });
             } finally {
                 sendBtn.disabled = false;
@@ -2313,21 +2526,50 @@
         // ==========================================
         // 10. ПРОФИЛЬ, ПЕРЕШИФРОВКА ПАРОЛЯ И АДМИНКА
         // ==========================================
-        function updateGeminiKeyStatusUI() {
-            const savedKey = getBrowserGeminiApiKey();
-            const badge = document.getElementById('gemini-key-badge');
-            const input = document.getElementById('settings-gemini-key');
-            if (!badge || !input) return;
-
-            input.value = savedKey;
-            if (savedKey) {
-                badge.textContent = 'Сохранён локально';
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
-            } else {
-                badge.textContent = 'Не задан';
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300';
-            }
+        const geminiKeyInput = document.getElementById('settings-gemini-key');
+        const geminiKeyStatus = document.getElementById('gemini-key-status');
+        function refreshGeminiKeyStatus() {
+            const configured = Boolean(getGeminiApiKey());
+            geminiKeyStatus.textContent = configured ? 'Ключ сохранён в этом браузере.' : 'Ключ не настроен.';
+            if (geminiKeyInput) geminiKeyInput.placeholder = configured ? 'Ключ сохранён (введите новый для замены)' : 'Вставьте ключ Gemini (AIza...)';
         }
+        document.getElementById('btn-save-gemini-key').addEventListener('click', () => {
+            const key = geminiKeyInput.value.trim();
+            if (!key) return showToast('Сначала вставьте API-ключ', 'warning');
+            if (!/^AIza[0-9A-Za-z_-]{20,}$/.test(key)) return showToast('Похоже, формат ключа неверный', 'warning');
+            localStorage.setItem('studhub_gemini_api_key', key);
+            geminiKeyInput.value = '';
+            refreshGeminiKeyStatus();
+            showToast('Ключ сохранён на этом устройстве', 'success');
+        });
+        document.getElementById('btn-clear-gemini-key').addEventListener('click', () => {
+            localStorage.removeItem('studhub_gemini_api_key');
+            geminiKeyInput.value = '';
+            refreshGeminiKeyStatus();
+            showToast('Ключ удалён из этого браузера', 'success');
+        });
+        document.getElementById('btn-test-gemini-key').addEventListener('click', async () => {
+            const typedKey = geminiKeyInput.value.trim();
+            if (typedKey) {
+                if (!/^AIza[0-9A-Za-z_-]{20,}$/.test(typedKey)) return showToast('Проверьте формат ключа', 'warning');
+                localStorage.setItem('studhub_gemini_api_key', typedKey);
+                geminiKeyInput.value = '';
+            }
+            const btn = document.getElementById('btn-test-gemini-key');
+            btn.disabled = true;
+            geminiKeyStatus.textContent = 'Проверяем соединение с Gemini…';
+            try {
+                const answer = await callGeminiAI([{ text: 'Ответь одним словом: OK' }]);
+                geminiKeyStatus.textContent = `Соединение работает: ${answer.slice(0, 80)}`;
+                showToast('Gemini отвечает', 'success');
+            } catch (error) {
+                geminiKeyStatus.textContent = `Ошибка: ${error.message}`;
+                showToast('Не удалось проверить ключ', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+        refreshGeminiKeyStatus();
 
         function renderSharedProfile() {
             const acc = state.currentAccount;
@@ -2339,36 +2581,207 @@
             document.getElementById('settings-displayname').value = acc.displayName;
             document.getElementById('settings-group').value = acc.group;
             document.getElementById('settings-new-password').value = '';
-            updateGeminiKeyStatusUI();
         }
 
-        document.getElementById('btn-toggle-gemini-key-vis').addEventListener('click', () => {
-            const input = document.getElementById('settings-gemini-key');
-            const icon = document.querySelector('#btn-toggle-gemini-key-vis i');
-            const isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
-            if (icon) {
-                icon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
-                lucide.createIcons();
-            }
-        });
-
-        document.getElementById('gemini-key-form').addEventListener('submit', (e) => {
+        document.getElementById('account-settings-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const val = document.getElementById('settings-gemini-key').value.trim();
-            if (!val) {
-                showToast('Введите API-ключ Google Gemini', 'warning');
-                return;
+            if (!firebaseUser || !state.currentAccount) return;
+
+            const newDisplayName = document.getElementById('settings-displayname').value.trim();
+            const newGroup = document.getElementById('settings-group').value.trim() || 'Студент';
+            const newPassword = document.getElementById('settings-new-password').value;
+
+            if (!newDisplayName) return showToast('Имя не может быть пустым', 'warning');
+            if (newPassword && newPassword.length < 6) return showToast('Новый пароль минимум 6 символов', 'warning');
+
+            try {
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'studhub_accounts', state.currentAccount.username.toLowerCase());
+                const payload = {
+                    displayName: newDisplayName,
+                    group: newGroup,
+                    updatedAt: new Date().toISOString()
+                };
+
+                if (newPassword) {
+                    const newSalt = generateRandomSalt();
+                    const { authHash, aesKey, aesKeyB64 } = await deriveUserSecrets(newPassword, newSalt);
+                    const vault = {
+                        scheduleType: state.currentAccount.scheduleType,
+                        scheduleData: state.currentAccount.scheduleData,
+                        subjectTabs: state.currentAccount.subjectTabs
+                    };
+                    payload.salt = newSalt;
+                    payload.authHash = authHash;
+                    payload.encryptedVault = await encryptPayload(vault, aesKey);
+
+                    state.aesKey = aesKey;
+                    state.currentAccount.salt = newSalt;
+                    const remember = Boolean(localStorage.getItem('sh_vault_key'));
+                    await bindDeviceSession(state.currentAccount.username, aesKeyB64, remember);
+                }
+
+                await updateDoc(userRef, payload);
+                state.currentAccount.displayName = newDisplayName;
+                state.currentAccount.group = newGroup;
+
+                renderSharedProfile();
+                updateAppHeaderAndNav();
+                showToast(newPassword ? 'Пароль обновлён, данные перешифрованы!' : 'Профиль сохранён!', 'success');
+            } catch (err) {
+                showToast('Ошибка обновления профиля', 'error');
             }
-            setBrowserGeminiApiKey(val);
-            updateGeminiKeyStatusUI();
-            showToast('Ключ Gemini сохранён в хранилище браузера', 'success');
         });
 
-        document.getElementById('btn-clear-gemini-key').addEventListener('click', () => {
-            setBrowserGeminiApiKey('');
-            document.getElementById('settings-gemini-key').type = 'password';
-            updateGeminiKeyStatusUI();
-            showToast('Ключ Gemini удалён из браузера', 'info');
+        document.getElementById('btn-export-unified').addEventListener('click', () => {
+            const payload = {
+                app: 'StudHub',
+                exportedAt: new Date().toISOString(),
+                username: state.currentAccount.username,
+                displayName: state.currentAccount.displayName,
+                group: state.currentAccount.group,
+                scheduleType: state.currentAccount.scheduleType,
+                scheduleData: state.currentAccount.scheduleData,
+                subjectTabs: state.currentAccount.subjectTabs
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `studhub_${state.currentAccount.username}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Резервная копия скачана', 'success');
         });
-// ... existing code ... -->
+
+        document.getElementById('input-import-unified').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (parsed.scheduleData) state.currentAccount.scheduleData = parsed.scheduleData;
+                    if (parsed.subjectTabs) state.currentAccount.subjectTabs = parsed.subjectTabs;
+                    renderDayLessons();
+                    updateNextLessonWidget();
+                    if (state.activeApp === 'subject') renderSubjectItemsList();
+                    await syncAccountToCloud(false);
+                } catch (err) {
+                    showToast('Неверный формат файла', 'error');
+                } finally {
+                    e.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        async function loadAdminUsersList() {
+            if (!firebaseUser || !state.currentAccount?.isAdmin) return;
+            const listEl = document.getElementById('admin-users-list');
+            const statsEl = document.getElementById('admin-stats-text');
+            listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Загрузка...</div>`;
+
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'studhub_accounts');
+                const snap = await getDocs(colRef);
+                const users = [];
+                snap.forEach(d => users.push(d.data()));
+                statsEl.textContent = `Аккаунтов: ${users.length} (все хранилища защищены индивидуальным шифрованием)`;
+                listEl.innerHTML = '';
+
+                users.forEach(u => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2';
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h4 class="font-bold text-sm">${escapeHtml(u.displayName || u.username)}</h4>
+                                ${u.isAdmin ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">ADMIN</span>' : ''}
+                                ${u.isBlocked ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold">БЛОК</span>' : ''}
+                            </div>
+                            <p class="text-xs font-mono text-slate-400">@${escapeHtml(u.username)} • ${escapeHtml(u.group || 'Студент')}</p>
+                        </div>
+                        ${u.username.toLowerCase() !== 'admin' ? `
+                        <button type="button" data-toggle-block="${escapeHtml(u.username)}" class="px-3 py-1.5 rounded-xl ${u.isBlocked ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-50 text-rose-600'} text-xs font-bold">
+                            ${u.isBlocked ? 'Разблок.' : 'Блок'}
+                        </button>` : ''}
+                    `;
+                    listEl.appendChild(card);
+                });
+
+                listEl.querySelectorAll('[data-toggle-block]').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const target = btn.dataset.toggleBlock.toLowerCase();
+                        const u = users.find(x => x.username.toLowerCase() === target);
+                        if (!u) return;
+                        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'studhub_accounts', target), {
+                            isBlocked: !u.isBlocked
+                        });
+                        showToast('Статус обновлён', 'success');
+                        loadAdminUsersList();
+                    });
+                });
+            } catch (e) { showToast('Не удалось загрузить список пользователей. Проверьте права Firestore.', 'error'); }
+        }
+
+        document.getElementById('btn-admin-refresh').addEventListener('click', loadAdminUsersList);
+
+        // ==========================================
+        // 11. ПУШ-УВЕДОМЛЕНИЯ О ПАРАХ
+        // ==========================================
+        let mainWatcherTimer = null;
+
+        function startBackgroundWatchers() {
+            if (mainWatcherTimer) clearInterval(mainWatcherTimer);
+            mainWatcherTimer = setInterval(() => {
+                updateNextLessonWidget();
+                if (!state.calNotifEnabled || !state.currentAccount) return;
+                if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+                const upcoming = findUpcomingLesson();
+                if (!upcoming) return;
+                const key = `${upcoming.dateKey}_${upcoming.lesson.id}`;
+                if (upcoming.minutesLeft <= state.calNotifLeadMinutes && !state.notifiedLessonsToday.has(key)) {
+                    state.notifiedLessonsToday.add(key);
+                    new Notification(`Через ${upcoming.minutesLeft} мин: ${upcoming.lesson.subject}`, {
+                        body: `${upcoming.lesson.type}, ${upcoming.lesson.room || 'ауд. не указана'}`
+                    });
+                }
+            }, 25000);
+        }
+
+        document.getElementById('cal-notif-checkbox').addEventListener('change', async (e) => {
+            if (e.target.checked) {
+                if ('Notification' in window && Notification.permission !== 'granted') {
+                    const perm = await Notification.requestPermission();
+                    if (perm !== 'granted') { e.target.checked = false; return; }
+                }
+                state.calNotifEnabled = true;
+                document.getElementById('cal-notif-badge').textContent = 'Активно';
+                showToast('Пуши расписания включены', 'success');
+            } else {
+                state.calNotifEnabled = false;
+                document.getElementById('cal-notif-badge').textContent = 'Выключено';
+            }
+        });
+
+        document.getElementById('cal-notif-lead-time').addEventListener('change', (e) => {
+            state.calNotifLeadMinutes = parseInt(e.target.value, 10) || 10;
+        });
+
+        document.getElementById('btn-test-cal-notif').addEventListener('click', async () => {
+            if ('Notification' in window && Notification.permission !== 'granted') {
+                await Notification.requestPermission();
+            }
+            const upcoming = findUpcomingLesson();
+            const subj = upcoming ? upcoming.lesson.subject : 'Высшая математика';
+            showToast(`Следующая пара: ${subj}`, 'info');
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(`СтудХаб: ${subj}`, { body: 'Напоминание о занятии' });
+            }
+        });
+
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
