@@ -350,7 +350,7 @@
                                 </div>
                                 <div>
                                     <h2 class="font-extrabold text-sm">ИИ-Наставник СтудХаб</h2>
-                                    <p class="text-[10px] text-indigo-100">Анализ файлов • Разбор конспектов • Авто-вкладки</p>
+                                    <p class="text-[10px] text-indigo-100">DOCX • XLSX • PPTX • PDF • Фото • Конспекты</p>
                                 </div>
                             </div>
                             <button type="button" id="btn-clear-ai-chat" class="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs" title="Очистить чат">
@@ -382,7 +382,7 @@
                     <div id="ai-attachment-preview" class="hidden p-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex items-center justify-between gap-2 shrink-0">
                         <div class="flex items-center gap-2 min-w-0">
                             <i data-lucide="paperclip" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-                            <span id="ai-attachment-name" class="text-xs font-semibold truncate text-indigo-900 dark:text-indigo-200">file.pdf</span>
+                            <span id="ai-attachment-name" class="text-xs font-semibold truncate text-indigo-900 dark:text-indigo-200">file.docx</span>
                         </div>
                         <button type="button" id="btn-remove-attachment" class="p-1 rounded-lg bg-indigo-200/60 dark:bg-indigo-800 text-indigo-700 dark:text-indigo-200">
                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -391,10 +391,11 @@
 
                     <!-- Форма отправки запроса / файла ИИ -->
                     <form id="ai-chat-form" class="bg-white dark:bg-slate-800 p-2 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-end gap-2 shadow-sm shrink-0">
-                        <label class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer shrink-0 active:scale-95 transition-transform" title="Прикрепить файл (Фото, PDF, Word, Excel, PowerPoint, TXT)">
+                        <!-- Используем <button type="button"> для надёжного открытия выбора файлов на всех устройствах -->
+                        <button type="button" id="btn-attach-ai-file" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer shrink-0 active:scale-95 transition-transform" title="Прикрепить документ (DOCX, XLSX, PPTX, PDF, TXT, фото)">
                             <i data-lucide="paperclip" class="w-4 h-4"></i>
-                            <input type="file" id="ai-file-input" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md,.json,.rtf" class="hidden">
-                        </label>
+                        </button>
+                        <input type="file" id="ai-file-input" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.md,.json,.rtf,.xml,.html,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="hidden">
                         <textarea id="ai-prompt-input" rows="1" placeholder="Вставьте конспект, вопрос или прикрепите файл..." class="flex-1 bg-transparent text-sm py-2 px-1 outline-none resize-none max-h-28 selectable-text"></textarea>
                         <button type="submit" id="btn-ai-send" class="p-2.5 rounded-xl bg-indigo-600 text-white shrink-0 active:scale-95 transition-transform shadow-sm">
                             <i data-lucide="send" class="w-4 h-4"></i>
@@ -997,7 +998,7 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0', '-translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3200);
         }
 
         function escapeHtml(str) {
@@ -1111,7 +1112,7 @@
                 if (state.aiMessages.length === 0) {
                     state.aiMessages = [{
                         role: 'ai',
-                        text: `Привет, ${state.currentAccount.displayName}! Я ваш ИИ-наставник в СтудХаб. Прикрепите файл расписания (фото, PDF, текст), вставьте конспект для разбора или нажмите «Создать вкладки по парам», чтобы я автоматически подготовил учебные приложения по вашему графику.`
+                        text: `Привет, ${state.currentAccount.displayName}! Я ваш ИИ-наставник в СтудХаб. Нажмите скрепку, чтобы прикрепить документ Microsoft Office (.docx, .xlsx, .pptx), PDF, фото или текстовый файл, либо вставьте конспект прямо в сообщение.`
                     }];
                 }
 
@@ -1217,7 +1218,7 @@
             const rememberDevice = document.getElementById('remember-device').checked;
 
             if (username.length < 3) return showToast('Логин должен быть от 3 символов', 'warning');
-            if (!state.isLoginMode && !/^[\\p{L}\\p{N}_.-]{3,32}$/u.test(username)) {
+            if (!state.isLoginMode && !/^[\p{L}\p{N}_.-]{3,32}$/u.test(username)) {
                 return showToast('Для нового логина используйте 3–32 буквы, цифры, точку, дефис или подчёркивание.', 'warning');
             }
             if (password.length < 6) return showToast('Пароль должен быть не короче 6 символов', 'warning');
@@ -1661,7 +1662,7 @@
         document.getElementById('btn-cal-ai-from-file').addEventListener('click', () => {
             launchApp('ai');
             document.getElementById('ai-prompt-input').value = 'Распознай расписание занятий из прикреплённого файла и разложи по дням недели.';
-            showToast('Прикрепите файл расписания (скриншот, PDF или текст)', 'info');
+            showToast('Прикрепите файл расписания (DOCX, XLSX, PDF, фото или текст)', 'info');
         });
 
         document.getElementById('btn-cal-ai-make-tabs').addEventListener('click', () => {
@@ -1989,7 +1990,7 @@
             launchApp('ai');
             document.getElementById('ai-prompt-input').value = `Разбери мой конспект по предмету «${subjName}» и создай структурированные карточки для запоминания: `;
             document.getElementById('ai-prompt-input').focus();
-            showToast(`Вставьте текст конспекта или прикрепите фото для «${subjName}»`, 'info');
+            showToast(`Вставьте текст конспекта или прикрепите файл для «${subjName}»`, 'info');
         });
 
         document.querySelectorAll('.subj-filter-chip').forEach(btn => {
@@ -2286,7 +2287,7 @@
                 throw new Error('NO_API_KEY');
             }
 
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
             const payload = {
                 contents: [{ role: 'user', parts }],
                 generationConfig: {
@@ -2447,7 +2448,7 @@
 
         function detectMimeTypeByExtension(file) {
             if (file.type && file.type !== 'application/octet-stream') return file.type;
-            const ext = file.name.split('.').pop().toLowerCase();
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
             const map = {
                 pdf: 'application/pdf',
                 jpg: 'image/jpeg',
@@ -2460,8 +2461,12 @@
             return map[ext] || '';
         }
 
-        // Обработка прикрепления файлов в ИИ-чат
+        // Прикрепление файлов через кнопку-скрепку
         const aiFileInput = document.getElementById('ai-file-input');
+        document.getElementById('btn-attach-ai-file').addEventListener('click', () => {
+            aiFileInput.click();
+        });
+
         aiFileInput.addEventListener('change', async (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
@@ -2471,11 +2476,11 @@
                 return;
             }
 
-            const ext = file.name.split('.').pop().toLowerCase();
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
 
             // Старые бинарные форматы Office 97-2003 (.doc, .xls, .ppt)
             if (['doc', 'xls', 'ppt'].includes(ext)) {
-                showToast(`Формат .${ext} устарел. Пересохраните файл в .${ext}x или PDF`, 'warning');
+                showToast(`Формат .${ext} устарел. Сохраните документ как .${ext}x или PDF`, 'warning');
                 aiFileInput.value = '';
                 return;
             }
@@ -2483,7 +2488,7 @@
             // Современные форматы Microsoft Office (.docx, .xlsx, .pptx)
             if (['docx', 'xlsx', 'pptx'].includes(ext)) {
                 try {
-                    showToast(`Читаем содержимое ${file.name}...`, 'info');
+                    showToast(`Читаем документ ${file.name}...`, 'info');
                     const textContent = await extractOfficeFileText(file);
                     state.aiPendingFile = {
                         name: file.name,
@@ -2492,9 +2497,9 @@
                     };
                     document.getElementById('ai-attachment-name').textContent = file.name;
                     document.getElementById('ai-attachment-preview').classList.remove('hidden');
-                    showToast('Документ готов к отправке ИИ', 'success');
+                    showToast('Документ Microsoft Office готов к отправке ИИ', 'success');
                 } catch (err) {
-                    showToast(err.message || 'Ошибка чтения офисного файла', 'error');
+                    showToast(err.message || 'Ошибка чтения офисного документа', 'error');
                     aiFileInput.value = '';
                 }
                 return;
@@ -2513,7 +2518,7 @@
                 } else {
                     const detectedMime = detectMimeTypeByExtension(file);
                     if (!detectedMime) {
-                        showToast('Этот формат не поддерживается. Используйте PDF, фото, DOCX, XLSX, PPTX или TXT.', 'warning');
+                        showToast('Формат не поддерживается. Выберите DOCX, XLSX, PPTX, PDF, TXT или фото.', 'warning');
                         aiFileInput.value = '';
                         return;
                     }
@@ -2528,6 +2533,7 @@
                 }
                 document.getElementById('ai-attachment-name').textContent = file.name;
                 document.getElementById('ai-attachment-preview').classList.remove('hidden');
+                showToast(`Файл «${file.name}» прикреплён`, 'success');
             };
 
             if (isTextLike) {
@@ -2562,7 +2568,7 @@
         document.getElementById('btn-clear-ai-chat').addEventListener('click', () => {
             state.aiMessages = [{
                 role: 'ai',
-                text: 'Чат очищен. Готов к разбору ваших конспектов, файлов и расписания!'
+                text: 'Чат очищен. Готов к разбору ваших документов Office, конспектов и расписания!'
             }];
             renderAiChatMessages();
         });
