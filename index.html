@@ -57,6 +57,62 @@
             animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
+        /* Плавные анимации переходов, карточек и микро-взаимодействий */
+        @keyframes viewEnter {
+            from { opacity: 0; transform: translateY(12px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-view-enter {
+            animation: viewEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes cardStagger {
+            from { opacity: 0; transform: translateY(14px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-card-in {
+            animation: cardStagger 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.94) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal-pop {
+            animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeBackdrop {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-backdrop {
+            animation: fadeBackdrop 0.22s ease-out forwards;
+        }
+
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-10px, -12px) scale(1.08); }
+        }
+        .animate-glow {
+            animation: floatGlow 7s ease-in-out infinite;
+        }
+
+        /* Тактильный отклик кнопок и плавность наведения на Bento-плитки */
+        button, label[class*="cursor-pointer"] {
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+        button:active:not(:disabled), label[class*="cursor-pointer"]:active {
+            transform: scale(0.96);
+        }
+        .bento-card-hover {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+        }
+        .bento-card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.12);
+        }
+
         /* Режим предпросмотра смартфона на широких экранах */
         .mobile-frame-active {
             width: 398px !important;
@@ -279,7 +335,7 @@
                     <!-- BENTO-СЕТКА ВЕРХНЕГО УРОВНЯ -->
                     <div class="bento-grid grid grid-cols-1 md:grid-cols-3 gap-4">
                         <!-- Плитка 1: Ближайшая пара (2 колонки) -->
-                        <div class="bento-span-2 md:col-span-2 rounded-[2rem] bg-slate-900 dark:bg-gradient-to-br dark:from-indigo-950 dark:to-slate-900 text-white p-6 relative overflow-hidden flex flex-col justify-between min-h-[190px] shadow-xl shadow-slate-900/10">
+                        <div class="bento-card-hover bento-span-2 md:col-span-2 rounded-[2rem] bg-slate-900 dark:bg-gradient-to-br dark:from-indigo-950 dark:to-slate-900 text-white p-6 relative overflow-hidden flex flex-col justify-between min-h-[190px] shadow-xl shadow-slate-900/10">
                             <div class="relative z-10 flex items-start justify-between gap-4">
                                 <div class="min-w-0">
                                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-emerald-300 text-xs font-bold mb-3">
@@ -302,11 +358,11 @@
                                     <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
-                            <div class="absolute -right-12 -bottom-16 w-56 h-56 rounded-full bg-indigo-500/30 blur-3xl"></div>
+                            <div class="animate-glow absolute -right-12 -bottom-16 w-56 h-56 rounded-full bg-indigo-500/30 blur-3xl pointer-events-none"></div>
                         </div>
 
                         <!-- Плитка 2: ИИ-импорт из документов Office / Фото -->
-                        <div class="rounded-[2rem] bg-gradient-to-br from-violet-600 to-indigo-600 text-white p-6 flex flex-col justify-between relative overflow-hidden shadow-lg shadow-indigo-600/20">
+                        <div class="bento-card-hover rounded-[2rem] bg-gradient-to-br from-violet-600 to-indigo-600 text-white p-6 flex flex-col justify-between relative overflow-hidden shadow-lg shadow-indigo-600/20">
                             <div class="relative z-10">
                                 <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center mb-3">
                                     <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
@@ -666,7 +722,7 @@
     </div>
 
     <!-- ШТОРКА: БЫСТРЫЙ ЗАПУСК МОДУЛЕЙ -->
-    <div id="app-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end justify-center" onclick="closeAppDrawer()">
+    <div id="app-drawer" class="animate-backdrop hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end justify-center" onclick="closeAppDrawer()">
         <div class="bg-white dark:bg-[#111827] w-full max-w-md rounded-t-[2rem] p-6 space-y-4 border-t border-slate-200 dark:border-slate-800 animate-sheet" onclick="event.stopPropagation()" style="padding-bottom: calc(1.5rem + var(--safe-bottom));">
             <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto"></div>
             <div class="flex items-center justify-between">
@@ -704,8 +760,8 @@
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ / ИЗМЕНИТЬ ПАРУ -->
-    <div id="lesson-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeLessonModal()">
-        <div class="bg-white dark:bg-[#111827] w-full max-w-md rounded-t-[2rem] sm:rounded-[2rem] p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-sheet" onclick="event.stopPropagation()">
+    <div id="lesson-modal" class="animate-backdrop hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeLessonModal()">
+        <div class="bg-white dark:bg-[#111827] w-full max-w-md rounded-t-[2rem] sm:rounded-[2rem] p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-sheet sm:animate-modal-pop" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between">
                 <h3 id="lesson-modal-title" class="font-extrabold text-lg">Добавить пару</h3>
                 <button type="button" onclick="closeLessonModal()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
@@ -763,8 +819,8 @@
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ / ИЗМЕНИТЬ КАРТОЧКУ -->
-    <div id="study-item-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeStudyItemModal()">
-        <div class="bg-white dark:bg-[#111827] w-full max-w-md rounded-t-[2rem] sm:rounded-[2rem] p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-sheet" onclick="event.stopPropagation()">
+    <div id="study-item-modal" class="animate-backdrop hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeStudyItemModal()">
+        <div class="bg-white dark:bg-[#111827] w-full max-w-md rounded-t-[2rem] sm:rounded-[2rem] p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-sheet sm:animate-modal-pop" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between">
                 <h3 id="study-item-modal-title" class="font-extrabold text-lg">Новая карточка</h3>
                 <button type="button" onclick="closeStudyItemModal()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
@@ -805,8 +861,8 @@
     </div>
 
     <!-- МОДАЛЬНОЕ ОКНО: НОВЫЙ ПРЕДМЕТ -->
-    <div id="subject-tab-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeNewSubjectModal()">
-        <div class="bg-white dark:bg-[#111827] w-full max-w-md rounded-t-[2rem] sm:rounded-[2rem] p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-sheet" onclick="event.stopPropagation()">
+    <div id="subject-tab-modal" class="animate-backdrop hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeNewSubjectModal()">
+        <div class="bg-white dark:bg-[#111827] w-full max-w-md rounded-t-[2rem] sm:rounded-[2rem] p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl animate-sheet sm:animate-modal-pop" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between">
                 <h3 class="font-extrabold text-lg">Новый предметный модуль</h3>
                 <button type="button" onclick="closeNewSubjectModal()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
@@ -1393,7 +1449,13 @@
         window.switchView = function(viewName) {
             state.activeView = viewName;
             document.querySelectorAll('.view-section').forEach(el => {
-                el.classList.toggle('hidden', el.id !== `view-${viewName}`);
+                const isTarget = el.id === `view-${viewName}`;
+                el.classList.toggle('hidden', !isTarget);
+                if (isTarget) {
+                    el.classList.remove('animate-view-enter');
+                    void el.offsetWidth;
+                    el.classList.add('animate-view-enter');
+                }
             });
 
             // Обновляем десктопный Icon Rail
@@ -1646,10 +1708,10 @@
                 lucide.createIcons();
                 return;
             }
-
-            lessons.forEach(lesson => {
+            lessons.forEach((lesson, idx) => {
                 const row = document.createElement('div');
-                row.className = 'rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 flex items-center justify-between gap-4 shadow-2xs hover:border-indigo-500/40 transition';
+                row.style.animationDelay = `${Math.min(idx * 55, 330)}ms`;
+                row.className = 'animate-card-in bento-card-hover rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 flex items-center justify-between gap-4 shadow-2xs hover:border-indigo-500/40 transition';
                 row.innerHTML = `
                     <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
                         <div class="font-mono text-xs font-extrabold text-indigo-600 dark:text-indigo-400 w-13 text-center shrink-0">
@@ -1904,10 +1966,10 @@
                 `;
                 return;
             }
-
-            items.forEach(item => {
+            items.forEach((item, idx) => {
                 const card = document.createElement('div');
-                card.className = 'rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3 flex flex-col justify-between';
+                card.style.animationDelay = `${Math.min(idx * 55, 330)}ms`;
+                card.className = 'animate-card-in bento-card-hover rounded-3xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-5 space-y-3 flex flex-col justify-between';
                 card.innerHTML = `
                     <div class="space-y-3">
                         <div class="flex items-center justify-between gap-2">
@@ -2432,7 +2494,7 @@
             state.aiMessages.forEach((msg, msgIdx) => {
                 const isUser = msg.role === 'user';
                 const wrapper = document.createElement('div');
-                wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+                wrapper.className = `animate-card-in flex ${isUser ? 'justify-end' : 'justify-start'}`;
 
                 const bubble = document.createElement('div');
                 bubble.className = isUser
