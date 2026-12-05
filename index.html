@@ -16,7 +16,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -24,6 +24,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'monospace'],
                     }
                 }
@@ -132,6 +133,191 @@
         .mobile-frame-active .desk-page-header { display: none !important; }
         .mobile-frame-active .bento-grid { grid-template-columns: 1fr !important; }
         .mobile-frame-active .bento-span-2 { grid-column: span 1 / span 1 !important; }
+
+        /* ===================================================================== */
+        /* SWISS TACTILE GRID (ОС3) И SWISS SPLIT-WORKSPACE (ИТ3)                */
+        /* ===================================================================== */
+        html[data-ui-theme="swiss-grid"] body,
+        html[data-ui-theme="swiss-split"] body {
+            background-color: #e8e6df !important;
+            color: #020617;
+        }
+        html.dark[data-ui-theme="swiss-grid"] body,
+        html.dark[data-ui-theme="swiss-split"] body {
+            background-color: #090b10 !important;
+            color: #f8fafc;
+        }
+
+        html[data-ui-theme="swiss-grid"] #app-wrapper,
+        html[data-ui-theme="swiss-split"] #app-wrapper {
+            background-color: #f6f4ee !important;
+            border-left: 2px solid #020617;
+            border-right: 2px solid #020617;
+        }
+        html.dark[data-ui-theme="swiss-grid"] #app-wrapper,
+        html.dark[data-ui-theme="swiss-split"] #app-wrapper {
+            background-color: #0e1117 !important;
+            border-color: #334155;
+        }
+
+        html[data-ui-theme="swiss-grid"] h1,
+        html[data-ui-theme="swiss-grid"] h2,
+        html[data-ui-theme="swiss-grid"] h3,
+        html[data-ui-theme="swiss-split"] h1,
+        html[data-ui-theme="swiss-split"] h2,
+        html[data-ui-theme="swiss-split"] h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* Тактильные тени в стиле ОС3 и ИТ3 */
+        html[data-ui-theme="swiss-grid"] .bento-card-hover,
+        html[data-ui-theme="swiss-split"] .bento-card-hover,
+        html[data-ui-theme="swiss-grid"] #view-vault .rounded-\[2rem\],
+        html[data-ui-theme="swiss-split"] #view-vault .rounded-\[2rem\],
+        html[data-ui-theme="swiss-grid"] #view-ai .rounded-\[2rem\],
+        html[data-ui-theme="swiss-split"] #view-ai .rounded-\[2rem\],
+        html[data-ui-theme="swiss-grid"] #auth-screen > div,
+        html[data-ui-theme="swiss-split"] #auth-screen > div {
+            border: 2px solid #020617 !important;
+            border-radius: 1rem !important;
+            box-shadow: 4px 4px 0px 0px #020617 !important;
+            transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+        }
+        html.dark[data-ui-theme="swiss-grid"] .bento-card-hover,
+        html.dark[data-ui-theme="swiss-split"] .bento-card-hover,
+        html.dark[data-ui-theme="swiss-grid"] #view-vault .rounded-\[2rem\],
+        html.dark[data-ui-theme="swiss-split"] #view-vault .rounded-\[2rem\],
+        html.dark[data-ui-theme="swiss-grid"] #view-ai .rounded-\[2rem\],
+        html.dark[data-ui-theme="swiss-split"] #view-ai .rounded-\[2rem\] {
+            border-color: #475569 !important;
+            box-shadow: 4px 4px 0px 0px #334155 !important;
+        }
+        html[data-ui-theme="swiss-grid"] .bento-card-hover:hover,
+        html[data-ui-theme="swiss-split"] .bento-card-hover:hover {
+            transform: translate(-1px, -1px) !important;
+            box-shadow: 5px 5px 0px 0px #020617 !important;
+        }
+
+        /* Карточка ближайшей пары в жёлтом тактильном акценте */
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-span-2,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-span-2 {
+            background: #ffd60a !important;
+            color: #020617 !important;
+        }
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-span-2 h2,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-span-2 h2,
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-span-2 #widget-time,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-span-2 #widget-time {
+            color: #020617 !important;
+        }
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-span-2 p,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-span-2 p,
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-span-2 span,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-span-2 span {
+            color: #1e293b !important;
+        }
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-span-2 .bg-white\/10,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-span-2 .bg-white\/10 {
+            background-color: rgba(255, 255, 255, 0.85) !important;
+            border: 1px solid #020617 !important;
+        }
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-span-2 #widget-open-subject-btn,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-span-2 #widget-open-subject-btn {
+            background-color: #020617 !important;
+            color: #ffffff !important;
+            border: 2px solid #020617 !important;
+        }
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-span-2 #widget-open-subject-btn span,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-span-2 #widget-open-subject-btn span {
+            color: #ffffff !important;
+        }
+
+        /* Карточка ИИ-Импорта в стиле ОС3 */
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-grid > div:nth-child(2),
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-grid > div:nth-child(2) {
+            background: #ffffff !important;
+            color: #020617 !important;
+        }
+        html.dark[data-ui-theme="swiss-grid"] #view-dashboard .bento-grid > div:nth-child(2),
+        html.dark[data-ui-theme="swiss-split"] #view-dashboard .bento-grid > div:nth-child(2) {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+        }
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-grid > div:nth-child(2) p,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-grid > div:nth-child(2) p {
+            color: #475569 !important;
+        }
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-grid > div:nth-child(2) button:first-child,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-grid > div:nth-child(2) button:first-child {
+            background-color: #ff4d00 !important;
+            color: #ffffff !important;
+            border: 2px solid #020617 !important;
+            box-shadow: 3px 3px 0px 0px #020617 !important;
+        }
+        html[data-ui-theme="swiss-grid"] #view-dashboard .bento-grid > div:nth-child(2) button:last-child,
+        html[data-ui-theme="swiss-split"] #view-dashboard .bento-grid > div:nth-child(2) button:last-child {
+            background-color: #f1f5f9 !important;
+            color: #020617 !important;
+            border: 2px solid #020617 !important;
+            box-shadow: 3px 3px 0px 0px #020617 !important;
+        }
+
+        /* ВАРИАНТ 1: SWISS TACTILE GRID (ОС3 — журнальная верхняя шапка, без узкого левого рельса) */
+        @media (min-width: 1024px) {
+            html[data-ui-theme="swiss-grid"] #app-screen {
+                flex-direction: column !important;
+            }
+            html[data-ui-theme="swiss-grid"] .desk-rail {
+                display: none !important;
+            }
+            html[data-ui-theme="swiss-grid"] .swiss-top-header {
+                display: block !important;
+            }
+            html[data-ui-theme="swiss-grid"] .desk-right-panel {
+                display: none !important;
+            }
+        }
+
+        /* ВАРИАНТ 2: SWISS SPLIT-WORKSPACE (ИТ3 — левый древовидный сайдбар + правая Split-панель ИИ) */
+        @media (min-width: 1024px) {
+            html[data-ui-theme="swiss-split"] .desk-rail {
+                display: none !important;
+            }
+            html[data-ui-theme="swiss-split"] .swiss-left-sidebar {
+                display: flex !important;
+            }
+            html[data-ui-theme="swiss-split"] .desk-right-panel {
+                display: none !important;
+            }
+            html[data-ui-theme="swiss-split"] .swiss-split-ai-pane {
+                display: flex !important;
+            }
+        }
+
+        /* Мобильная нижняя панель в стиле ОС3/ИТ3 */
+        html[data-ui-theme="swiss-grid"] .mob-dock,
+        html[data-ui-theme="swiss-split"] .mob-dock {
+            bottom: 0 !important;
+            padding: 0 !important;
+        }
+        html[data-ui-theme="swiss-grid"] .mob-dock nav,
+        html[data-ui-theme="swiss-split"] .mob-dock nav {
+            width: 100% !important;
+            border-radius: 0 !important;
+            border-top: 2px solid #020617 !important;
+            background: #f6f4ee !important;
+            color: #020617 !important;
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            padding: 0 !important;
+        }
+        html.dark[data-ui-theme="swiss-grid"] .mob-dock nav,
+        html.dark[data-ui-theme="swiss-split"] .mob-dock nav {
+            background: #0e1117 !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
     </style>
 </head>
 <body class="bg-[#eef1f6] dark:bg-[#080c14] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
@@ -141,10 +327,14 @@
         <div class="flex items-center gap-2.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span class="font-extrabold tracking-wide">СТУДХАБ</span>
-            <span class="hidden sm:inline text-slate-400">• Bento Workspace + Zero-Knowledge Vault</span>
+            <span id="top-bar-ui-label" class="hidden sm:inline text-slate-400">• Bento Workspace + Zero-Knowledge Vault</span>
         </div>
 
         <div class="flex items-center gap-2">
+            <button type="button" onclick="cycleUiThemeQuick()" class="px-2.5 py-1 rounded-xl bg-indigo-600/80 hover:bg-indigo-600 text-white flex items-center gap-1.5 font-bold transition" title="Сменить стиль интерфейса">
+                <i data-lucide="layout-template" class="w-3.5 h-3.5"></i>
+                <span id="top-bar-style-name">Bento</span>
+            </button>
             <div class="hidden md:flex bg-white/10 p-0.5 rounded-xl border border-white/10">
                 <button type="button" onclick="setViewportMode('desktop')" id="mode-desk" class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white text-slate-950 font-bold transition">
                     <i data-lucide="laptop" class="w-3.5 h-3.5"></i> Десктоп
@@ -183,7 +373,7 @@
                         <i data-lucide="shield-check" class="w-7 h-7"></i>
                     </div>
                     <h1 class="text-2xl font-extrabold tracking-tight">СтудХаб</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Zero-Knowledge расписание • 3D-карточки • Gemini ИИ</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Zero-Knowledge расписание • 3D-карточки • Мульти-ИИ</p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 dark:bg-slate-900 rounded-2xl">
@@ -232,6 +422,94 @@
         <!-- 3. ОСНОВНОЕ РАБОЧЕЕ ПРОСТРАНСТВО (BENTO SHELL) -->
         <div id="app-screen" class="hidden flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
 
+            <!-- ОС3: ЖУРНАЛЬНАЯ ВЕРХНЯЯ ШАПКА ДЛЯ SWISS TACTILE GRID -->
+            <header class="swiss-top-header hidden border-b-2 border-slate-950 dark:border-slate-700 bg-[#f6f4ee] dark:bg-[#0e1117] sticky top-0 z-20 shrink-0">
+                <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="px-3 py-1 bg-slate-950 dark:bg-white text-white dark:text-slate-950 font-display font-bold text-lg tracking-tight">
+                            СТУДХАБ<span class="text-[#ff4d00]">.</span>
+                        </div>
+                        <span class="font-mono text-xs px-2.5 py-1 border border-slate-950 dark:border-slate-600 rounded-md bg-emerald-200/80 dark:bg-emerald-950/60 text-slate-950 dark:text-emerald-300 font-bold">
+                            AES-GCM • ZERO-KNOWLEDGE
+                        </span>
+                    </div>
+
+                    <nav class="flex items-center gap-2">
+                        <button type="button" onclick="switchView('dashboard')" data-sw-nav="dashboard" class="sw-top-nav px-4 py-1.5 rounded-lg border-2 border-slate-950 bg-[#ff4d00] text-white text-xs font-bold uppercase tracking-wider">
+                            Обзор
+                        </button>
+                        <button type="button" onclick="switchView('subjects')" data-sw-nav="subjects" class="sw-top-nav px-4 py-1.5 rounded-lg border-2 border-transparent hover:border-slate-950 dark:hover:border-slate-600 text-xs font-bold uppercase tracking-wider">
+                            3D-Тренажёр
+                        </button>
+                        <button type="button" onclick="switchView('ai')" data-sw-nav="ai" class="sw-top-nav px-4 py-1.5 rounded-lg border-2 border-transparent hover:border-slate-950 dark:hover:border-slate-600 text-xs font-bold uppercase tracking-wider">
+                            ИИ-Наставник
+                        </button>
+                        <button type="button" id="sw-top-admin-btn" onclick="switchView('admin')" data-sw-nav="admin" class="hidden sw-top-nav px-4 py-1.5 rounded-lg border-2 border-transparent hover:border-slate-950 dark:hover:border-slate-600 text-xs font-bold uppercase tracking-wider">
+                            Админ
+                        </button>
+                    </nav>
+
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="switchView('vault')" class="px-3 py-1.5 rounded-lg border-2 border-slate-950 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold flex items-center gap-1.5 shadow-[3px_3px_0px_0px_#020617]">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Сейф
+                        </button>
+                        <button type="button" onclick="openLessonModal(state.selectedDay)" class="px-3.5 py-1.5 rounded-lg border-2 border-slate-950 bg-[#ffd60a] text-slate-950 text-xs font-extrabold flex items-center gap-1 shadow-[3px_3px_0px_0px_#020617]">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Пара
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ИТ3: ЛЕВЫЙ ДРЕВОВИДНЫЙ САЙДБАР ДЛЯ SWISS SPLIT-WORKSPACE -->
+            <aside class="swiss-left-sidebar hidden flex-col justify-between w-64 bg-[#ebe8df] dark:bg-[#141821] border-r-2 border-slate-950 dark:border-slate-700 p-4 shrink-0 select-none overflow-y-auto">
+                <div class="space-y-6">
+                    <div onclick="switchView('vault')" class="flex items-center justify-between px-3 py-2 rounded-xl border-2 border-slate-950 dark:border-slate-600 bg-white dark:bg-slate-900 cursor-pointer shadow-[3px_3px_0px_0px_#020617]">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-lg bg-slate-950 dark:bg-white text-white dark:text-slate-950 font-display font-bold text-xs flex items-center justify-center">
+                                СХ<span class="text-[#ff4d00]">.</span>
+                            </div>
+                            <div>
+                                <div class="font-display text-xs font-bold leading-none" id="sw-side-username">СтудХаб</div>
+                                <div class="font-mono text-[9px] text-emerald-700 dark:text-emerald-400 font-bold mt-1 flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> AES-GCM VAULT
+                                </div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-slate-500"></i>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="px-2 pb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">Навигация</div>
+                        <button type="button" onclick="switchView('dashboard')" data-sw-side="dashboard" class="sw-side-nav w-full flex items-center justify-between px-3 py-2 rounded-xl border-2 border-slate-950 bg-[#ff4d00] text-white text-xs font-bold transition">
+                            <span class="flex items-center gap-2.5"><i data-lucide="calendar-range" class="w-4 h-4"></i> Расписание пар</span>
+                        </button>
+                        <button type="button" onclick="switchView('subjects')" data-sw-side="subjects" class="sw-side-nav w-full flex items-center justify-between px-3 py-2 rounded-xl border-2 border-transparent hover:border-slate-950 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 text-xs font-bold transition">
+                            <span class="flex items-center gap-2.5"><i data-lucide="layers" class="w-4 h-4"></i> База знаний и 3D</span>
+                        </button>
+                        <button type="button" onclick="switchView('vault')" data-sw-side="vault" class="sw-side-nav w-full flex items-center justify-between px-3 py-2 rounded-xl border-2 border-transparent hover:border-slate-950 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 text-xs font-bold transition">
+                            <span class="flex items-center gap-2.5"><i data-lucide="key-round" class="w-4 h-4"></i> Ключи и настройки</span>
+                        </button>
+                        <button type="button" id="sw-side-admin-btn" onclick="switchView('admin')" data-sw-side="admin" class="hidden sw-side-nav w-full flex items-center justify-between px-3 py-2 rounded-xl border-2 border-transparent hover:border-slate-950 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 text-xs font-bold transition">
+                            <span class="flex items-center gap-2.5"><i data-lucide="lock-keyhole" class="w-4 h-4"></i> Админ-панель</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="px-2 pb-1 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <span>Дисциплины</span>
+                            <button type="button" onclick="openNewSubjectModal()" class="hover:text-slate-950 dark:hover:text-white"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <div id="sw-side-subjects-list" class="space-y-1"></div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t-2 border-slate-950/15 dark:border-slate-700 space-y-2">
+                    <button type="button" onclick="syncAccountToCloud(false)" class="w-full py-2 px-3 rounded-xl border-2 border-slate-950 bg-emerald-300 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-[3px_3px_0px_0px_#020617]">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i> Сохранить в AES-сейф
+                    </button>
+                </div>
+            </aside>
+
             <!-- ДЕСКТОП: ЛЕВАЯ НАВИГАЦИОННАЯ ПАНЕЛЬ (ICON RAIL) -->
             <aside class="desk-rail hidden lg:flex flex-col items-center justify-between w-20 py-6 bg-white dark:bg-[#111827] border-r border-slate-200/70 dark:border-slate-800/80 shrink-0 z-20">
                 <div class="flex flex-col items-center gap-5">
@@ -252,7 +530,7 @@
 
                         <button type="button" onclick="switchView('ai')" data-nav="ai" class="rail-btn group relative w-12 h-12 rounded-2xl flex items-center justify-center transition">
                             <i data-lucide="sparkles" class="w-5 h-5"></i>
-                            <span class="absolute left-14 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap transition z-50">Gemini ИИ</span>
+                            <span class="absolute left-14 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap transition z-50">ИИ-Наставник</span>
                         </button>
 
                         <button type="button" onclick="switchView('vault')" data-nav="vault" class="rail-btn group relative w-12 h-12 rounded-2xl flex items-center justify-center transition">
@@ -368,7 +646,7 @@
                                     <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
                                 </div>
                                 <h3 class="font-extrabold text-lg leading-tight">ИИ-Импорт из файлов</h3>
-                                <p class="text-xs text-indigo-100 mt-1.5 leading-relaxed">Загрузите .docx, .xlsx, .pptx или фото расписания — Gemini сам заполнит пары и карточки.</p>
+                                <p class="text-xs text-indigo-100 mt-1.5 leading-relaxed">Загрузите .docx, .xlsx, .pptx или фото расписания — ИИ сам заполнит пары и карточки.</p>
                             </div>
                             <div class="relative z-10 mt-4 flex gap-2">
                                 <button type="button" onclick="openAiWithSchedulePreset()" class="flex-1 py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-xs text-xs font-bold flex items-center justify-center gap-1.5 transition">
@@ -467,13 +745,13 @@
                 </section>
 
                 <!-- ========================================================= -->
-                <!-- РАЗДЕЛ 3: ИИ-НАСТАВНИК GEMINI (OFFICE + PDF + ФОТО)       -->
+                <!-- РАЗДЕЛ 3: ИИ-НАСТАВНИК (OFFICE + PDF + ФОТО)              -->
                 <!-- ========================================================= -->
                 <section id="view-ai" class="view-section hidden space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <h1 class="text-2xl font-extrabold tracking-tight">ИИ-Наставник Gemini</h1>
-                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Распаковка .docx, .xlsx, .pptx в браузере + распознавание расписания и конспектов</p>
+                            <h1 class="text-2xl font-extrabold tracking-tight">ИИ-Наставник</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Gemini, DeepSeek и Алиса AI • распознавание расписания и конспектов</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="aiCreateSubjectTabsFromSchedule()" class="px-3.5 py-2 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-bold flex items-center gap-1.5 hover:border-indigo-500 transition">
@@ -530,10 +808,52 @@
                 <section id="view-vault" class="view-section hidden space-y-6">
                     <div>
                         <h1 class="text-2xl font-extrabold tracking-tight">Сейф, аккаунт и уведомления</h1>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Сквозное шифрование AES-GCM • Локальный API-ключ Gemini • Резервные копии</p>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Сквозное шифрование AES-GCM • Локальные API-ключи • Резервные копии</p>
                     </div>
 
                     <div class="bento-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Карточка 0: Выбор стиля интерфейса -->
+                        <div class="rounded-[2rem] bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-6 space-y-4 md:col-span-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                        <i data-lucide="layout-template" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-extrabold text-base">Оформление и компоновка интерфейса</h3>
+                                        <p class="text-[11px] text-slate-500">Переключайте стиль оболочки в любой момент — все данные сохраняются</p>
+                                    </div>
+                                </div>
+                                <span id="ui-theme-active-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 self-start sm:self-auto">Bento Workspace</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <button type="button" onclick="setUiTheme('bento')" data-ui-choice="bento" class="ui-theme-choice text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-500/5 space-y-1.5 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-extrabold text-xs">Bento Workspace</span>
+                                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Мягкие плитки, иконочный рельс слева и правая панель прогресса.</p>
+                                </button>
+
+                                <button type="button" onclick="setUiTheme('swiss-grid')" data-ui-choice="swiss-grid" class="ui-theme-choice text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 space-y-1.5 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-extrabold text-xs">Swiss Tactile Grid (ОС3)</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-[#ffd60a] text-slate-950 font-mono text-[9px] font-bold">NEW</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Журнальная сетка с верхней шапкой, тактильными тенями и акцентами.</p>
+                                </button>
+
+                                <button type="button" onclick="setUiTheme('swiss-split')" data-ui-choice="swiss-split" class="ui-theme-choice text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 space-y-1.5 transition">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-extrabold text-xs">Swiss Split-View (ИТ3)</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-[#ff4d00] text-white font-mono text-[9px] font-bold">SPLIT</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Левый древовидный сайдбар дисциплин и закреплённый справа чат ИИ.</p>
+                                </button>
+                            </div>
+                        </div>
+
                         <!-- Карточка 1: Профиль и смена пароля с перешифровкой -->
                         <div class="rounded-[2rem] bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-6 space-y-4">
                             <div class="flex items-center gap-3.5">
@@ -602,6 +922,51 @@
                                     <button type="button" id="btn-clear-gemini-key" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold transition">Удалить ключ</button>
                                 </div>
                             </form>
+                        </div>
+
+                        <!-- Карточка 2b: Выбор ИИ-провайдера -->
+                        <div class="rounded-[2rem] bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-6 space-y-4 md:col-span-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                                    <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-base">Выбор ИИ-модели</h3>
+                                    <p class="text-[11px] text-slate-500">Google Gemini, DeepSeek и Алиса AI</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 mb-1">Активный провайдер</label>
+                                    <select id="ai-provider-select" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-bold outline-none focus:border-indigo-500">
+                                        <option value="gemini">Google Gemini</option>
+                                        <option value="deepseek">DeepSeek</option>
+                                        <option value="alice">Алиса AI (Yandex Cloud)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 mb-1">Модель</label>
+                                    <select id="ai-model-select" class="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-bold outline-none focus:border-indigo-500"></select>
+                                </div>
+                            </div>
+                            <div id="deepseek-settings" class="hidden space-y-2">
+                                <label class="block text-xs font-bold text-slate-500">DeepSeek API Key</label>
+                                <input id="settings-deepseek-key" type="password" autocomplete="off" placeholder="sk-..." class="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono text-xs outline-none focus:border-indigo-500">
+                                <p class="text-[11px] text-slate-500">Для работы требуется действующий баланс на платформе DeepSeek API.</p>
+                            </div>
+                            <div id="alice-settings" class="hidden space-y-2">
+                                <label class="block text-xs font-bold text-slate-500">Yandex Cloud API Key</label>
+                                <input id="settings-alice-key" type="password" autocomplete="off" placeholder="AQVN..." class="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono text-xs outline-none focus:border-indigo-500">
+                                <label class="block text-xs font-bold text-slate-500">Идентификатор каталога (folder ID)</label>
+                                <input id="settings-alice-folder" type="text" autocomplete="off" placeholder="b1g..." class="w-full px-3.5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono text-xs outline-none focus:border-indigo-500">
+                                <p class="text-[11px] text-amber-700 dark:text-amber-300">Примечание: прямые запросы из браузера к API Yandex Cloud могут блокироваться политикой CORS — при ошибке используйте серверный прокси.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="btn-save-ai-provider" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Сохранить настройки ИИ</button>
+                                <button type="button" id="btn-test-ai-provider" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Проверить подключение</button>
+                                <span id="ai-provider-status" class="self-center text-xs text-slate-500">Настройки хранятся на этом устройстве</span>
+                            </div>
+                            <p class="text-[11px] leading-relaxed text-amber-700 dark:text-amber-300">Важно: ключи хранятся в браузере и доступны пользователю этого устройства. Для публичного развёртывания безопаснее подключить серверный прокси.</p>
                         </div>
 
                         <!-- Карточка 3: Напоминания о парах -->
@@ -699,6 +1064,41 @@
                 </div>
             </aside>
 
+            <!-- ИТ3: ЗАКРЕПЛЁННАЯ ПРАВАЯ SPLIT-VIEW ПАНЕЛЬ ИИ ДЛЯ SWISS SPLIT-WORKSPACE -->
+            <aside class="swiss-split-ai-pane hidden flex-col w-96 bg-[#ebe8df] dark:bg-[#141821] border-l-2 border-slate-950 dark:border-slate-700 shrink-0">
+                <div class="px-5 py-4 border-b-2 border-slate-950 dark:border-slate-700 bg-[#f6f4ee] dark:bg-[#0e1117] flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-[#ff4d00] text-white font-mono text-[10px] font-bold">AI</span>
+                        <span class="font-display text-xs font-bold">ИИ-Наставник (Split)</span>
+                    </div>
+                    <button type="button" onclick="aiCreateSubjectTabsFromSchedule()" class="font-mono text-[11px] font-bold text-[#ff4d00] hover:underline">Вкладки по парам</button>
+                </div>
+
+                <div class="flex-1 p-4 flex flex-col justify-between gap-3 overflow-y-auto">
+                    <div class="space-y-3 text-xs">
+                        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-950 dark:border-slate-600 shadow-[4px_4px_0px_0px_#020617] space-y-2.5">
+                            <div class="font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-400">JSZIP + DOMPARSER + МУЛЬТИ-ИИ</div>
+                            <p class="leading-relaxed">Быстрый доступ к ИИ-разбору конспектов и расписаний прямо рядом с вашим рабочим столом.</p>
+                            <div class="space-y-2 pt-1">
+                                <button type="button" onclick="openAiWithSchedulePreset()" class="w-full py-2 px-3 rounded-xl border-2 border-slate-950 bg-[#ffd60a] text-slate-950 font-extrabold flex items-center justify-center gap-1.5 shadow-[3px_3px_0px_0px_#020617]">
+                                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Извлечь расписание из файла
+                                </button>
+                                <button type="button" onclick="switchView('ai')" class="w-full py-2 px-3 rounded-xl border-2 border-slate-950 bg-emerald-400 text-slate-950 font-extrabold flex items-center justify-center gap-1.5 shadow-[3px_3px_0px_0px_#020617]">
+                                    <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Открыть полный чат ИИ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onsubmit="submitQuickSplitAi(event)" class="p-2 bg-white dark:bg-slate-900 border-2 border-slate-950 dark:border-slate-600 rounded-xl flex items-center gap-1.5">
+                        <input id="quick-split-ai-input" type="text" placeholder="Быстрый вопрос к ИИ..." class="flex-1 bg-transparent px-2 text-xs font-medium focus:outline-none">
+                        <button type="submit" class="p-1.5 rounded-lg border border-slate-950 bg-[#ff4d00] text-white">
+                            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
             <!-- МОБИЛЬНЫЙ ПЛАВАЮЩИЙ ДОК (FLOATING DOCK) -->
             <div class="mob-dock lg:hidden fixed bottom-4 inset-x-0 z-30 flex justify-center px-4 pointer-events-none" style="padding-bottom: var(--safe-bottom);">
                 <nav class="pointer-events-auto bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-xl text-white px-3 py-2 rounded-full shadow-2xl border border-white/10 flex items-center gap-1.5">
@@ -742,7 +1142,7 @@
                 </button>
                 <button type="button" onclick="switchView('ai'); closeAppDrawer()" class="p-3.5 rounded-2xl bg-violet-500/10 text-left space-y-1">
                     <i data-lucide="sparkles" class="w-5 h-5 text-violet-600"></i>
-                    <div class="font-extrabold text-xs">Gemini ИИ</div>
+                    <div class="font-extrabold text-xs">ИИ-Наставник</div>
                 </button>
                 <button type="button" onclick="switchView('vault'); closeAppDrawer()" class="p-3.5 rounded-2xl bg-amber-500/10 text-left space-y-1">
                     <i data-lucide="shield-check" class="w-5 h-5 text-amber-600"></i>
@@ -885,7 +1285,7 @@
         </div>
     </div>
 
-    <!-- ОСНОВНОЙ МОДУЛЬ ЛОГИКИ (CRYPTO + FIREBASE + GEMINI + UI) -->
+    <!-- ОСНОВНОЙ МОДУЛЬ ЛОГИКИ (CRYPTO + FIREBASE + МУЛЬТИ-ИИ + UI) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -1086,6 +1486,7 @@
             isLoginMode: true,
             currentAccount: null,
             aesKey: null,
+            uiTheme: localStorage.getItem('sh_ui_theme') || 'swiss-grid', // 'bento' | 'swiss-grid' | 'swiss-split'
             activeView: 'dashboard', // 'dashboard' | 'subjects' | 'ai' | 'vault' | 'admin'
             activeWeek: 1,
             selectedDay: initialDayIndex,
@@ -1103,6 +1504,55 @@
             hasUnsavedChanges: false,
             deviceFingerprint: '',
             adminUsersCache: []
+        };
+        window.state = state;
+
+        const UI_THEME_META = {
+            'bento': { short: 'Bento', title: 'Bento Workspace', sub: 'Bento Workspace + Zero-Knowledge Vault' },
+            'swiss-grid': { short: 'Swiss Grid', title: 'Swiss Tactile Grid (ОС3)', sub: 'Swiss Tactile Grid • Zero-Knowledge Vault' },
+            'swiss-split': { short: 'Swiss Split', title: 'Swiss Split-Workspace (ИТ3)', sub: 'Swiss Split-Workspace • Zero-Knowledge Vault' }
+        };
+
+        window.setUiTheme = function(themeId, silent = false) {
+            if (!UI_THEME_META[themeId]) themeId = 'swiss-grid';
+            state.uiTheme = themeId;
+            localStorage.setItem('sh_ui_theme', themeId);
+            document.documentElement.setAttribute('data-ui-theme', themeId);
+
+            const meta = UI_THEME_META[themeId];
+            const topName = document.getElementById('top-bar-style-name');
+            const topSub = document.getElementById('top-bar-ui-label');
+            const badge = document.getElementById('ui-theme-active-badge');
+            if (topName) topName.textContent = meta.short;
+            if (topSub) topSub.textContent = `• ${meta.sub}`;
+            if (badge) badge.textContent = meta.title;
+
+            document.querySelectorAll('.ui-theme-choice').forEach(btn => {
+                const isSelected = btn.dataset.uiChoice === themeId;
+                btn.className = isSelected
+                    ? 'ui-theme-choice text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-500/5 space-y-1.5 transition'
+                    : 'ui-theme-choice text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 space-y-1.5 transition hover:border-slate-400';
+            });
+
+            if (!silent) showToast(`Интерфейс переключён: ${meta.title}`, 'success');
+        };
+
+        window.cycleUiThemeQuick = function() {
+            const order = ['swiss-grid', 'swiss-split', 'bento'];
+            const next = order[(order.indexOf(state.uiTheme) + 1) % order.length];
+            setUiTheme(next);
+        };
+
+        window.submitQuickSplitAi = function(e) {
+            e.preventDefault();
+            const qInp = document.getElementById('quick-split-ai-input');
+            const val = qInp.value.trim();
+            if (!val) return;
+            qInp.value = '';
+            switchView('ai');
+            const mainInp = document.getElementById('ai-prompt-input');
+            mainInp.value = val;
+            document.getElementById('ai-chat-form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
         };
         window.state = state;
 
@@ -1144,6 +1594,8 @@
         // ==========================================
         async function initApp() {
             setupMobilePWA();
+            setUiTheme(state.uiTheme, true);
+            renderAIProviderSettings();
             lucide.createIcons();
 
             if (!window.isSecureContext || !window.crypto?.subtle) {
@@ -1468,6 +1920,22 @@
                 }
             });
 
+            // Обновляем верхнюю навигацию ОС3 (Swiss Tactile Grid)
+            document.querySelectorAll('.sw-top-nav').forEach(btn => {
+                const active = btn.dataset.swNav === viewName;
+                btn.className = active
+                    ? 'sw-top-nav px-4 py-1.5 rounded-lg border-2 border-slate-950 bg-[#ff4d00] text-white text-xs font-bold uppercase tracking-wider'
+                    : 'sw-top-nav px-4 py-1.5 rounded-lg border-2 border-transparent hover:border-slate-950 dark:hover:border-slate-600 text-xs font-bold uppercase tracking-wider';
+            });
+
+            // Обновляем левый сайдбар ИТ3 (Swiss Split-Workspace)
+            document.querySelectorAll('.sw-side-nav').forEach(btn => {
+                const active = btn.dataset.swSide === viewName;
+                btn.className = active
+                    ? 'sw-side-nav w-full flex items-center justify-between px-3 py-2 rounded-xl border-2 border-slate-950 bg-[#ff4d00] text-white text-xs font-bold transition'
+                    : 'sw-side-nav w-full flex items-center justify-between px-3 py-2 rounded-xl border-2 border-transparent hover:border-slate-950 dark:hover:border-slate-600 text-slate-800 dark:text-slate-200 text-xs font-bold transition';
+            });
+
             // Обновляем мобильный Floating Dock
             document.querySelectorAll('.dock-btn').forEach(btn => {
                 const key = btn.dataset.dock;
@@ -1549,6 +2017,10 @@
             document.getElementById('mob-header-sub').textContent = capDate;
             document.getElementById('rail-avatar').textContent = acc.displayName.charAt(0).toUpperCase();
             document.getElementById('rail-admin-btn').classList.toggle('hidden', !acc.isAdmin);
+            document.getElementById('sw-top-admin-btn')?.classList.toggle('hidden', !acc.isAdmin);
+            document.getElementById('sw-side-admin-btn')?.classList.toggle('hidden', !acc.isAdmin);
+            const swSideName = document.getElementById('sw-side-username');
+            if (swSideName) swSideName.textContent = acc.displayName;
 
             switchView('dashboard');
             updateScheduleControlsUI();
@@ -1580,7 +2052,9 @@
             const tabs = state.currentAccount?.subjectTabs || [];
             let total = 0, mastered = 0;
             const listEl = document.getElementById('right-subjects-list');
+            const swSideList = document.getElementById('sw-side-subjects-list');
             if (listEl) listEl.innerHTML = '';
+            if (swSideList) swSideList.innerHTML = '';
 
             tabs.forEach(t => {
                 const items = t.items || [];
@@ -1603,6 +2077,24 @@
                         switchView('subjects');
                     };
                     listEl.appendChild(btn);
+                }
+
+                if (swSideList) {
+                    const sBtn = document.createElement('button');
+                    sBtn.type = 'button';
+                    sBtn.className = 'w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-slate-800 transition';
+                    sBtn.innerHTML = `
+                        <span class="flex items-center gap-2 truncate">
+                            <span class="w-2.5 h-2.5 rounded-xs border border-slate-950 bg-[#ffd60a] shrink-0"></span>
+                            <span class="truncate">${escapeHtml(t.name)}</span>
+                        </span>
+                        <span class="font-mono text-[11px] text-slate-500">${items.length}</span>
+                    `;
+                    sBtn.onclick = () => {
+                        state.selectedSubjectId = t.id;
+                        switchView('subjects');
+                    };
+                    swSideList.appendChild(sBtn);
                 }
             });
 
@@ -2210,7 +2702,7 @@
         });
 
         // ==========================================
-        // 9. ИИ-НАСТАВНИК GEMINI (OFFICE + PDF + ФОТО)
+        // 9. ИИ-НАСТАВНИК (GEMINI + DEEPSEEK + АЛИСА)
         // ==========================================
         function getGeminiStorageKeyForCurrentUser() {
             const uname = state.currentAccount?.username?.toLowerCase() || 'default';
@@ -2231,29 +2723,158 @@
             } catch (e) {}
         }
 
-        async function callGeminiAI(parts, responseMimeType = null) {
-            const apiKey = getBrowserGeminiApiKey();
-            if (!apiKey) throw new Error('NO_API_KEY');
+        const AI_PROVIDER_MODELS = {
+            gemini: [{ value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' }],
+            deepseek: [
+                { value: 'deepseek-chat', label: 'DeepSeek-V3 (deepseek-chat)' },
+                { value: 'deepseek-reasoner', label: 'DeepSeek-R1 (deepseek-reasoner)' }
+            ],
+            alice: [
+                { value: 'aliceai-llm', label: 'Алиса AI LLM' },
+                { value: 'aliceai-llm-flash', label: 'Алиса AI LLM Flash' }
+            ]
+        };
 
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const payload = {
-                contents: [{ role: 'user', parts }],
-                generationConfig: { temperature: 0.35 }
-            };
-            if (responseMimeType) payload.generationConfig.responseMimeType = responseMimeType;
-
-            const resp = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            if (!resp.ok) {
-                const errData = await resp.json().catch(() => ({}));
-                throw new Error(errData?.error?.message || `Ошибка API (${resp.status})`);
-            }
-            const data = await resp.json();
-            return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        function getAIStorageKey(name) {
+            const uname = state.currentAccount?.username?.toLowerCase() || 'default';
+            return `studhub_ai_${name}_${uname}`;
         }
+
+        function getAISetting(name) {
+            try { return (localStorage.getItem(getAIStorageKey(name)) || '').trim(); }
+            catch (e) { return ''; }
+        }
+
+        function setAISetting(name, value) {
+            try {
+                const key = getAIStorageKey(name);
+                if (value) localStorage.setItem(key, String(value).trim());
+                else localStorage.removeItem(key);
+            } catch (e) {}
+        }
+
+        function getSelectedAIProvider() {
+            return getAISetting('provider') || 'gemini';
+        }
+
+        function getSelectedAIModel() {
+            const provider = getSelectedAIProvider();
+            const saved = getAISetting('model');
+            const available = AI_PROVIDER_MODELS[provider] || AI_PROVIDER_MODELS.gemini;
+            if (saved && available.some(m => m.value === saved)) return saved;
+            return available[0].value;
+        }
+
+        function renderAIProviderSettings() {
+            const ps = document.getElementById('ai-provider-select');
+            const ms = document.getElementById('ai-model-select');
+            if (!ps || !ms) return;
+            const provider = ps.value || getSelectedAIProvider();
+            ps.value = provider;
+            ms.innerHTML = AI_PROVIDER_MODELS[provider].map(m => `<option value="${m.value}">${m.label}</option>`).join('');
+            const savedModel = getAISetting('model');
+            if (savedModel && AI_PROVIDER_MODELS[provider].some(m => m.value === savedModel)) {
+                ms.value = savedModel;
+            }
+            document.getElementById('deepseek-settings').classList.toggle('hidden', provider !== 'deepseek');
+            document.getElementById('alice-settings').classList.toggle('hidden', provider !== 'alice');
+            document.getElementById('settings-deepseek-key').value = getAISetting('deepseek_key');
+            document.getElementById('settings-alice-key').value = getAISetting('alice_key');
+            document.getElementById('settings-alice-folder').value = getAISetting('alice_folder');
+        }
+
+        function saveAIProviderSettings() {
+            const provider = document.getElementById('ai-provider-select').value;
+            setAISetting('provider', provider);
+            setAISetting('model', document.getElementById('ai-model-select').value);
+            setAISetting('deepseek_key', document.getElementById('settings-deepseek-key').value);
+            setAISetting('alice_key', document.getElementById('settings-alice-key').value);
+            setAISetting('alice_folder', document.getElementById('settings-alice-folder').value);
+            renderAIProviderSettings();
+            const label = { gemini: 'Gemini', deepseek: 'DeepSeek', alice: 'Алиса AI' }[provider];
+            document.getElementById('ai-provider-status').textContent = `Выбрано: ${label} • сохранено локально`;
+            showToast(`Настройки ${label} сохранены`, 'success');
+        }
+
+        async function callGeminiAI(parts, responseMimeType = null) {
+            const provider = getSelectedAIProvider();
+            const model = getSelectedAIModel();
+            const textParts = parts.map(part => {
+                if (part.text) return part.text;
+                if (part.inlineData) throw new Error('Эта модель не принимает изображения напрямую. Для анализа фото и PDF выберите Google Gemini.');
+                return '';
+            }).filter(Boolean).join('\n\n');
+
+            if (provider === 'gemini') {
+                const apiKey = getBrowserGeminiApiKey();
+                if (!apiKey) throw new Error('NO_API_KEY');
+                const payload = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.35 } };
+                if (responseMimeType) payload.generationConfig.responseMimeType = responseMimeType;
+                const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) throw new Error(data?.error?.message || `Ошибка Gemini API (${resp.status})`);
+                return data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+            }
+
+            let apiKey, url, modelName, headers;
+            if (provider === 'deepseek') {
+                apiKey = getAISetting('deepseek_key');
+                url = 'https://api.deepseek.com/chat/completions';
+                modelName = model;
+                headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` };
+            } else {
+                apiKey = getAISetting('alice_key');
+                const folder = getAISetting('alice_folder');
+                if (!folder) throw new Error('Укажите folder ID в настройках Алисы AI');
+                url = 'https://llm.api.cloud.yandex.net/v1/chat/completions';
+                modelName = `gpt://${folder}/${model}/latest`;
+                headers = { 'Content-Type': 'application/json', 'Authorization': `Api-Key ${apiKey}` };
+            }
+
+            if (!apiKey) throw new Error('NO_API_KEY');
+            const body = {
+                model: modelName,
+                messages: [
+                    { role: 'system', content: 'Ты полезный ИИ-наставник приложения СтудХаб. Если просят JSON, возвращай только валидный JSON без markdown.' },
+                    { role: 'user', content: textParts }
+                ],
+                temperature: 0.35
+            };
+            if (responseMimeType === 'application/json' && provider === 'deepseek') {
+                body.response_format = { type: 'json_object' };
+            }
+
+            const resp = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) throw new Error(data?.error?.message || data?.message || `Ошибка ${provider} API (${resp.status})`);
+            return data.choices?.[0]?.message?.content || data.result?.alternatives?.[0]?.message?.text || '';
+        }
+
+        document.getElementById('ai-provider-select')?.addEventListener('change', () => {
+            const provider = document.getElementById('ai-provider-select').value;
+            setAISetting('provider', provider);
+            setAISetting('model', AI_PROVIDER_MODELS[provider][0].value);
+            renderAIProviderSettings();
+        });
+        document.getElementById('btn-save-ai-provider')?.addEventListener('click', saveAIProviderSettings);
+        document.getElementById('btn-test-ai-provider')?.addEventListener('click', async () => {
+            saveAIProviderSettings();
+            const status = document.getElementById('ai-provider-status');
+            status.textContent = 'Проверяем соединение…';
+            try {
+                const answer = await callGeminiAI([{ text: 'Ответь одним словом: подключение работает.' }]);
+                if (!answer) throw new Error('Пустой ответ от модели');
+                status.textContent = 'Подключение работает';
+                showToast('ИИ-провайдер отвечает', 'success');
+            } catch (err) {
+                status.textContent = `Ошибка: ${err.message}`;
+                showToast(`Проверка не пройдена: ${err.message}`, 'error');
+            }
+        });
 
         window.openAiWithSchedulePreset = function() {
             switchView('ai');
@@ -2270,8 +2891,10 @@
         };
 
         window.aiCreateSubjectTabsFromSchedule = async function() {
-            if (!getBrowserGeminiApiKey()) {
-                showToast('Укажите ключ Google Gemini API в разделе «Сейф»', 'warning');
+            const provider = getSelectedAIProvider();
+            const hasKey = provider === 'gemini' ? !!getBrowserGeminiApiKey() : provider === 'deepseek' ? !!getAISetting('deepseek_key') : !!getAISetting('alice_key');
+            if (!hasKey) {
+                showToast('Добавьте API-ключ выбранной модели в разделе «Сейф»', 'warning');
                 switchView('vault');
                 return;
             }
@@ -2335,7 +2958,7 @@
                 showToast(`Создано новых предметных модулей: ${createdCount}`, 'success');
                 switchView('subjects');
             } catch (err) {
-                showToast(err.message === 'NO_API_KEY' ? 'Укажите ключ Gemini в разделе «Сейф»' : 'Не удалось сгенерировать модули', 'error');
+                showToast(err.message === 'NO_API_KEY' ? 'Укажите API-ключ в разделе «Сейф»' : 'Не удалось сгенерировать модули', 'error');
             }
         };
 
@@ -2506,7 +3129,7 @@
                 } else {
                     let html = '';
                     if (!isUser) {
-                        html += `<div class="flex items-center gap-1.5 text-xs font-extrabold text-violet-600 dark:text-violet-400"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Gemini ИИ</div>`;
+                        html += `<div class="flex items-center gap-1.5 text-xs font-extrabold text-violet-600 dark:text-violet-400"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ИИ-Наставник</div>`;
                     }
                     if (msg.fileName) {
                         html += `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/15 text-[11px] font-mono"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> ${escapeHtml(msg.fileName)}</div>`;
@@ -2670,8 +3293,8 @@
                 state.aiMessages.push({
                     role: 'ai',
                     text: isMissingKey
-                        ? 'Ключ Google Gemini API ещё не добавлен. Перейдите в раздел «Сейф» (иконка отпечатка) и сохраните ваш ключ в браузере.'
-                        : `Не удалось выполнить запрос (${err.message}). Проверьте ключ Gemini API в разделе «Сейф».`
+                        ? 'API-ключ выбранной модели ещё не добавлен. Перейдите в раздел «Сейф» и заполните настройки ИИ.'
+                        : `Не удалось выполнить запрос (${err.message}). Проверьте API-ключ в разделе «Сейф».`
                 });
             } finally {
                 sendBtn.disabled = false;
@@ -2683,6 +3306,7 @@
         // 10. СЕЙФ, УВЕДОМЛЕНИЯ, БЭКАП И АДМИНКА
         // ==========================================
         function updateGeminiKeyStatusUI() {
+            renderAIProviderSettings();
             const savedKey = getBrowserGeminiApiKey();
             const badge = document.getElementById('gemini-key-badge');
             const input = document.getElementById('settings-gemini-key');
