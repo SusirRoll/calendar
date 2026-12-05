@@ -9,8 +9,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="СтудХаб">
     
-    <title>СтудХаб — Bento Workspace</title>
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Cpath d='M256 128L96 208l160 80 130.9-65.5V336h32V208L256 128zm0 195.8l-112-56v68.2c0 35.3 50.1 64 112 64s112-28.7 112-64v-68.2l-112 56z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <title>СтудХаб</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23020617'/%3E%3Crect x='26' y='26' width='460' height='460' rx='94' fill='%23f6f4ee'/%3E%3Cpath d='M132 168h118v176H132z' fill='%23ff4d00' stroke='%23020617' stroke-width='16' stroke-linejoin='round'/%3E%3Cpath d='M262 168h118v176H262z' fill='%23ffd60a' stroke='%23020617' stroke-width='16' stroke-linejoin='round'/%3E%3Cpath d='M162 214h58M162 256h58M292 214h58M292 256h42' stroke='%23020617' stroke-width='16' stroke-linecap='round'/%3E%3Ccircle cx='382' cy='134' r='44' fill='%2310b981' stroke='%23020617' stroke-width='14'/%3E%3Cpath d='M364 134l13 13 24-25' fill='none' stroke='%23020617' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23020617'/%3E%3Crect x='26' y='26' width='460' height='460' rx='94' fill='%23f6f4ee'/%3E%3Cpath d='M132 168h118v176H132z' fill='%23ff4d00' stroke='%23020617' stroke-width='16' stroke-linejoin='round'/%3E%3Cpath d='M262 168h118v176H262z' fill='%23ffd60a' stroke='%23020617' stroke-width='16' stroke-linejoin='round'/%3E%3Cpath d='M162 214h58M162 256h58M292 214h58M292 256h42' stroke='%23020617' stroke-width='16' stroke-linecap='round'/%3E%3Ccircle cx='382' cy='134' r='44' fill='%2310b981' stroke='%23020617' stroke-width='14'/%3E%3Cpath d='M364 134l13 13 24-25' fill='none' stroke='%23020617' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link id="pwa-manifest-link" rel="manifest">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -113,26 +114,6 @@
             transform: translateY(-2px);
             box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.12);
         }
-
-        /* Режим предпросмотра смартфона на широких экранах */
-        .mobile-frame-active {
-            width: 398px !important;
-            max-width: 398px !important;
-            height: 836px !important;
-            margin: 1.25rem auto !important;
-            border-radius: 3rem !important;
-            border: 11px solid #0f172a !important;
-            box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.5), 0 0 0 1px rgba(255,255,255,0.12) !important;
-            overflow: hidden !important;
-            flex-direction: column !important;
-        }
-        .mobile-frame-active .desk-rail { display: none !important; }
-        .mobile-frame-active .desk-right-panel { display: none !important; }
-        .mobile-frame-active .mob-top-bar { display: flex !important; }
-        .mobile-frame-active .mob-dock { display: flex !important; }
-        .mobile-frame-active .desk-page-header { display: none !important; }
-        .mobile-frame-active .bento-grid { grid-template-columns: 1fr !important; }
-        .mobile-frame-active .bento-span-2 { grid-column: span 1 / span 1 !important; }
 
         /* ===================================================================== */
         /* SWISS TACTILE GRID (ОС3) И SWISS SPLIT-WORKSPACE (ИТ3)                */
@@ -322,36 +303,8 @@
 </head>
 <body class="bg-[#eef1f6] dark:bg-[#080c14] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
 
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ СРЕДЫ (ПЕРЕКЛЮЧАТЕЛЬ ЭКРАНА И ТЕМЫ) -->
-    <div class="bg-slate-950 text-white px-4 py-2 flex items-center justify-between text-xs border-b border-white/10 sticky top-0 z-50 shrink-0">
-        <div class="flex items-center gap-2.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="font-extrabold tracking-wide">СТУДХАБ</span>
-            <span id="top-bar-ui-label" class="hidden sm:inline text-slate-400">• Bento Workspace + Zero-Knowledge Vault</span>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <button type="button" onclick="cycleUiThemeQuick()" class="px-2.5 py-1 rounded-xl bg-indigo-600/80 hover:bg-indigo-600 text-white flex items-center gap-1.5 font-bold transition" title="Сменить стиль интерфейса">
-                <i data-lucide="layout-template" class="w-3.5 h-3.5"></i>
-                <span id="top-bar-style-name">Bento</span>
-            </button>
-            <div class="hidden md:flex bg-white/10 p-0.5 rounded-xl border border-white/10">
-                <button type="button" onclick="setViewportMode('desktop')" id="mode-desk" class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white text-slate-950 font-bold transition">
-                    <i data-lucide="laptop" class="w-3.5 h-3.5"></i> Десктоп
-                </button>
-                <button type="button" onclick="setViewportMode('mobile')" id="mode-mob" class="flex items-center gap-1.5 px-3 py-1 rounded-lg text-slate-300 hover:text-white font-semibold transition">
-                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Смартфон
-                </button>
-            </div>
-            <button type="button" onclick="toggleTheme()" class="p-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 flex items-center gap-1.5 font-semibold transition">
-                <i data-lucide="sun-moon" class="w-3.5 h-3.5"></i>
-                <span>Тема</span>
-            </button>
-        </div>
-    </div>
-
     <!-- ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ (TOASTS) -->
-    <div id="toast-container" class="fixed top-14 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
     <!-- ОСНОВНОЙ КОНТЕЙНЕР ПРИЛОЖЕНИЯ -->
     <div id="app-wrapper" class="flex-1 flex flex-col lg:flex-row w-full max-w-[1540px] mx-auto bg-[#f7f8fc] dark:bg-[#0d1320] relative transition-all duration-300 overflow-hidden">
@@ -450,6 +403,9 @@
                     </nav>
 
                     <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="toggleTheme()" class="p-2 rounded-lg border-2 border-slate-950 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold shadow-[3px_3px_0px_0px_#020617]" title="Переключить тему">
+                            <i data-lucide="sun-moon" class="w-4 h-4"></i>
+                        </button>
                         <button type="button" onclick="switchView('vault')" class="px-3 py-1.5 rounded-lg border-2 border-slate-950 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold flex items-center gap-1.5 shadow-[3px_3px_0px_0px_#020617]">
                             <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Сейф
                         </button>
@@ -504,6 +460,9 @@
                 </div>
 
                 <div class="pt-3 border-t-2 border-slate-950/15 dark:border-slate-700 space-y-2">
+                    <button type="button" onclick="toggleTheme()" class="w-full py-2 px-3 rounded-xl border-2 border-slate-950 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold flex items-center justify-center gap-1.5 shadow-[3px_3px_0px_0px_#020617]">
+                        <i data-lucide="sun-moon" class="w-4 h-4"></i> Светлая / Тёмная
+                    </button>
                     <button type="button" onclick="syncAccountToCloud(false)" class="w-full py-2 px-3 rounded-xl border-2 border-slate-950 bg-emerald-300 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-[3px_3px_0px_0px_#020617]">
                         <i data-lucide="shield-check" class="w-4 h-4"></i> Сохранить в AES-сейф
                     </button>
@@ -546,6 +505,9 @@
                 </div>
 
                 <div class="flex flex-col items-center gap-3">
+                    <button type="button" onclick="toggleTheme()" class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center transition" title="Светлая / Тёмная тема">
+                        <i data-lucide="sun-moon" class="w-5 h-5"></i>
+                    </button>
                     <button type="button" id="rail-sync-btn" onclick="syncAccountToCloud(false)" class="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition" title="Сохранить в зашифрованное облако">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </button>
@@ -571,6 +533,9 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200" title="Переключить тему">
+                        <i data-lucide="sun-moon" class="w-4 h-4"></i>
+                    </button>
                     <button type="button" id="mob-sync-btn" onclick="syncAccountToCloud(false)" class="px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 transition">
                         <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
                         <span id="mob-sync-lbl">AES</span>
@@ -820,11 +785,14 @@
                                         <i data-lucide="layout-template" class="w-5 h-5"></i>
                                     </div>
                                     <div>
-                                        <h3 class="font-extrabold text-base">Оформление и компоновка интерфейса</h3>
-                                        <p class="text-[11px] text-slate-500">Переключайте стиль оболочки в любой момент — все данные сохраняются</p>
+                                        <h3 class="font-extrabold text-base">Оформление и адаптивная компоновка</h3>
+                                        <p class="text-[11px] text-slate-500">Автоматически подстраивается под телефон, планшет и ПК • с ручной настройкой стиля</p>
                                     </div>
                                 </div>
-                                <span id="ui-theme-active-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 self-start sm:self-auto">Bento Workspace</span>
+                                <div class="flex items-center gap-2 self-start sm:self-auto">
+                                    <span id="device-profile-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">Авто-определение</span>
+                                    <span id="ui-theme-active-badge" class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">Swiss Tactile Grid (ОС3)</span>
+                                </div>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1295,17 +1263,18 @@
         // 1. PWA НАСТРОЙКА
         // ==========================================
         function setupMobilePWA() {
+            const appIconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23020617'/%3E%3Crect x='26' y='26' width='460' height='460' rx='94' fill='%23f6f4ee'/%3E%3Cpath d='M132 168h118v176H132z' fill='%23ff4d00' stroke='%23020617' stroke-width='16' stroke-linejoin='round'/%3E%3Cpath d='M262 168h118v176H262z' fill='%23ffd60a' stroke='%23020617' stroke-width='16' stroke-linejoin='round'/%3E%3Cpath d='M162 214h58M162 256h58M292 214h58M292 256h42' stroke='%23020617' stroke-width='16' stroke-linecap='round'/%3E%3Ccircle cx='382' cy='134' r='44' fill='%2310b981' stroke='%23020617' stroke-width='14'/%3E%3Cpath d='M364 134l13 13 24-25' fill='none' stroke='%23020617' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
             const manifest = {
                 name: "СтудХаб",
                 short_name: "СтудХаб",
-                description: "Bento Workspace: расписание, 3D-карточки и ИИ-наставник",
+                description: "Учебное пространство: расписание, 3D-карточки и ИИ-наставник",
                 start_url: ".",
                 display: "standalone",
-                background_color: "#0f172a",
-                theme_color: "#4f46e5",
-                orientation: "portrait",
+                background_color: "#f6f4ee",
+                theme_color: "#020617",
+                orientation: "any",
                 icons: [{
-                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Cpath d='M256 128L96 208l160 80 130.9-65.5V336h32V208L256 128zm0 195.8l-112-56v68.2c0 35.3 50.1 64 112 64s112-28.7 112-64v-68.2l-112 56z' fill='%23ffffff'/%3E%3C/svg%3E",
+                    src: appIconSvg,
                     sizes: "512x512",
                     type: "image/svg+xml",
                     purpose: "any maskable"
@@ -1315,87 +1284,129 @@
             document.getElementById('pwa-manifest-link').href = URL.createObjectURL(blob);
         }
 
+        // Автоматическая адаптация под устройство и ориентацию экрана
+        function detectAndApplyAdaptiveDevice() {
+            const width = window.innerWidth;
+            const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+            let deviceType = 'desktop';
+            let label = 'ПК / Ноутбук';
+            if (width < 768) {
+                deviceType = 'mobile';
+                label = isStandalone ? 'Смартфон (PWA)' : 'Смартфон';
+            } else if (width < 1024 || (isTouch && width <= 1280)) {
+                deviceType = 'tablet';
+                label = 'Планшет';
+            }
+
+            document.documentElement.setAttribute('data-device', deviceType);
+            const badge = document.getElementById('device-profile-badge');
+            if (badge) badge.textContent = label;
+        }
+        window.addEventListener('resize', detectAndApplyAdaptiveDevice);
+        window.addEventListener('orientationchange', detectAndApplyAdaptiveDevice);
+
         // ==========================================
         // 2. КРИПТОГРАФИЧЕСКАЯ ЗАЩИТА (PBKDF2 + AES-GCM)
         // ==========================================
-        function bufToBase64(buf) {
-            const bytes = new Uint8Array(buf);
-            const chunkSize = 0x8000;
+        const PBKDF2_ITERATIONS = 100000;
+
+        function arrayBufferToBase64(buffer) {
+            const bytes = new Uint8Array(buffer);
             let binary = '';
-            for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-                binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
-            }
+            for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
             return btoa(binary);
         }
 
-        function base64ToBuf(b64) {
-            const bin = atob(b64);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-            return bytes.buffer;
+        function base64ToUint8Array(base64) {
+            const binary = atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            return bytes;
         }
 
         function generateRandomSalt() {
             const arr = new Uint8Array(16);
             crypto.getRandomValues(arr);
-            return bufToBase64(arr);
+            return arrayBufferToBase64(arr.buffer);
         }
 
-        async function generateDeviceFingerprint() {
-            const raw = [navigator.userAgent, navigator.language, screen.width + 'x' + screen.height].join('|');
-            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
-            const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-            return 'sh_dev_' + hex.substring(0, 24);
-        }
-
-        async function deriveUserSecrets(password, saltBase64) {
+        async function deriveUserSecrets(password, saltB64) {
             const enc = new TextEncoder();
-            const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), { name: 'PBKDF2' }, false, ['deriveBits', 'deriveKey']);
-            const saltBuf = base64ToBuf(saltBase64);
+            const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+            const derivedBits = await crypto.subtle.deriveBits({
+                name: 'PBKDF2',
+                salt: base64ToUint8Array(saltB64),
+                iterations: PBKDF2_ITERATIONS,
+                hash: 'SHA-256'
+            }, keyMaterial, 512);
 
-            const authBits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBuf, iterations: 100000, hash: 'SHA-256' }, keyMaterial, 256);
-            const authHash = bufToBase64(authBits);
+            const fullBytes = new Uint8Array(derivedBits);
+            const authBytes = fullBytes.slice(0, 32);
+            const vaultKeyBytes = fullBytes.slice(32, 64);
 
-            const aesKey = await crypto.subtle.deriveKey(
-                { name: 'PBKDF2', salt: enc.encode(saltBase64 + '_aes_vault'), iterations: 100000, hash: 'SHA-256' },
-                keyMaterial,
-                { name: 'AES-GCM', length: 256 },
-                true,
-                ['encrypt', 'decrypt']
-            );
-            const rawAesKey = await crypto.subtle.exportKey('raw', aesKey);
-            return { authHash, aesKey, aesKeyB64: bufToBase64(rawAesKey) };
+            const aesKey = await crypto.subtle.importKey('raw', vaultKeyBytes, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+            const rawExported = await crypto.subtle.exportKey('raw', aesKey);
+
+            return {
+                authHash: arrayBufferToBase64(authBytes.buffer),
+                aesKey,
+                aesKeyB64: arrayBufferToBase64(rawExported)
+            };
         }
 
         async function importAesKeyFromB64(aesKeyB64) {
-            return crypto.subtle.importKey('raw', base64ToBuf(aesKeyB64), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+            return await crypto.subtle.importKey('raw', base64ToUint8Array(aesKeyB64), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
         }
 
-        async function encryptPayload(obj, aesKey) {
+        async function encryptPayload(dataObj, aesKey) {
             const iv = crypto.getRandomValues(new Uint8Array(12));
-            const encoded = new TextEncoder().encode(JSON.stringify(obj));
-            const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, encoded);
-            return JSON.stringify({ v: 2, iv: bufToBase64(iv), ct: bufToBase64(cipherBuf) });
+            const encoded = new TextEncoder().encode(JSON.stringify(dataObj));
+            const cipherBuffer = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, encoded);
+            return { iv: arrayBufferToBase64(iv.buffer), cipherText: arrayBufferToBase64(cipherBuffer) };
         }
 
-        async function decryptPayload(encryptedStr, aesKey) {
-            const parsed = JSON.parse(encryptedStr);
-            if (!parsed.iv || !parsed.ct) return parsed;
-            const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(base64ToBuf(parsed.iv)) }, aesKey, base64ToBuf(parsed.ct));
-            return JSON.parse(new TextDecoder().decode(plainBuf));
+        async function decryptPayload(encryptedObj, aesKey) {
+            const iv = base64ToUint8Array(encryptedObj.iv);
+            const cipherBytes = base64ToUint8Array(encryptedObj.cipherText);
+            const decryptedBuffer = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipherBytes);
+            return JSON.parse(new TextDecoder().decode(decryptedBuffer));
         }
 
+        async function generateDeviceFingerprint() {
+            let deviceSecret = localStorage.getItem('sh_device_secret');
+            if (!deviceSecret) {
+                deviceSecret = generateRandomSalt() + '_' + generateRandomSalt();
+                localStorage.setItem('sh_device_secret', deviceSecret);
+            }
+            const raw = [deviceSecret, navigator.platform || '', navigator.language || '', Intl.DateTimeFormat().resolvedOptions().timeZone || ''].join('|');
+            const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+            return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+        }
+
+        // ==========================================
+        // 3. FIREBASE И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+        // ==========================================
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "AIzaSyDemoKeyPlaceholder",
+            authDomain: "studhub-demo.firebaseapp.com",
+            projectId: "studhub-demo"
+        };
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'studhub-app-v2';
+
+        let app = null, auth = null, db = null, firebaseUser = null;
+        let backgroundWatcherInterval = null;
         const loginAttemptTracker = { count: 0, lockedUntil: 0 };
 
-        // ==========================================
-        // 3. НАЧАЛЬНЫЕ ПРЕДМЕТЫ И ДАННЫЕ
-        // ==========================================
         const DAYS_OF_WEEK = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         const SHORT_DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+        const todayJsDay = new Date().getDay();
+        const initialDayIndex = (todayJsDay === 0) ? 0 : todayJsDay - 1;
 
         function createEmptySchedule() {
-            const createWeek = () => ({ 0: [], 1: [], 2: [], 3: [], 4: [], 5: [] });
-            return { week1: createWeek(), week2: createWeek() };
+            const makeWeek = () => ({ 0: [], 1: [], 2: [], 3: [], 4: [], 5: [] });
+            return { week1: makeWeek(), week2: makeWeek() };
         }
 
         function createDefaultSubjectTabs() {
@@ -1404,113 +1415,52 @@
                     id: 'subj_physics',
                     name: 'Физика',
                     icon: 'atom',
-                    desc: 'Механика, квантовая физика, термодинамика и электричество',
+                    desc: 'Механика, термодинамика и электромагнетизм',
                     items: [
-                        { id: 'ph_1', front: 'Второй закон Ньютона (импульсная форма)', back: 'F = dp / dt = m · a', tag: 'Формула', hint: 'Единица измерения силы: Ньютон (Н)', mastered: false },
-                        { id: 'ph_2', front: 'Гипотеза де Бройля', back: 'λ = h / p = h / (m · v)', tag: 'Формула', hint: 'Корпускулярно-волновой дуализм', mastered: true }
+                        { id: 'f1', front: 'Второй закон Ньютона', back: 'F = m · a', tag: 'Динамика', hint: 'Ускорение пропорционально силе', mastered: false },
+                        { id: 'f2', front: 'Закон сохранения энергии', back: 'Eₖ + Eₚ = const', tag: 'Механика', hint: 'Замкнутая консервативная система', mastered: false }
                     ]
                 },
                 {
                     id: 'subj_math',
-                    name: 'Математика',
+                    name: 'Высшая математика',
                     icon: 'sigma',
-                    desc: 'Математический анализ, интегралы, матрицы и ряды',
+                    desc: 'Математический анализ и линейная алгебра',
                     items: [
-                        { id: 'ma_1', front: 'Производная сложной функции', back: "(f(g(x)))' = f'(g(x)) · g'(x)", tag: 'Формула', hint: 'Правило цепочки', mastered: false },
-                        { id: 'ma_2', front: 'Формула Ньютона — Лейбница', back: '∫[a..b] f(x)dx = F(b) - F(a)', tag: 'Формула', hint: 'Определённый интеграл', mastered: false }
-                    ]
-                },
-                {
-                    id: 'subj_cs',
-                    name: 'Информатика',
-                    icon: 'cpu',
-                    desc: 'Алгоритмы, структуры данных, сети и программирование',
-                    items: [
-                        { id: 'cs_1', front: 'Сложность бинарного поиска', back: 'O(log₂ n) — работает только на отсортированном массиве', tag: 'Формула', hint: 'Деление диапазона пополам', mastered: true },
-                        { id: 'cs_2', front: 'Модель OSI (7 уровней)', back: 'Физический, Канальный, Сетевой, Транспортный, Сеансовый, Представления, Прикладной', tag: 'Конспект', hint: 'Сетевая архитектура', mastered: false }
-                    ]
-                },
-                {
-                    id: 'subj_english',
-                    name: 'Английский',
-                    icon: 'languages',
-                    desc: 'Лексика, грамматика и профессиональные термины',
-                    items: [
-                        { id: 'en_1', front: 'Consistency', back: 'Последовательность, постоянство', tag: 'Термин', hint: '[kənˈsɪstənsi]', mastered: false },
-                        { id: 'en_2', front: 'Scalability', back: 'Масштабируемость системы', tag: 'Термин', hint: '[ˌskeɪləˈbɪləti]', mastered: false }
-                    ]
-                },
-                {
-                    id: 'subj_chemistry',
-                    name: 'Химия',
-                    icon: 'flask-conical',
-                    desc: 'Уравнения реакций, молярная масса и органика',
-                    items: [
-                        { id: 'ch_1', front: 'Количество вещества (моль)', back: 'n = m / M = V / Vm = N / Na', tag: 'Формула', hint: 'Vm = 22.4 л/моль (н.у.)', mastered: false }
-                    ]
-                },
-                {
-                    id: 'subj_drawing',
-                    name: 'Черчение',
-                    icon: 'compass',
-                    desc: 'ЕСКД, разрезы, сечения, аксонометрия и допуски',
-                    items: [
-                        { id: 'dr_1', front: 'Основная надпись (Штамп)', back: 'Располагается в правом нижнем углу чертежа (форма 1 — 185×55 мм)', tag: 'Конспект', hint: 'ГОСТ 2.104-2006', mastered: false }
+                        { id: 'm1', front: 'Первый замечательный предел', back: 'lim (sin x / x) = 1 при x → 0', tag: 'Матанализ', hint: 'Раскрытие неопределённости 0/0', mastered: false }
                     ]
                 }
             ];
         }
 
-        // ==========================================
-        // 4. СОСТОЯНИЕ И FIREBASE
-        // ==========================================
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'studhub-ai-secure-v2';
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? JSON.parse(__firebase_config)
-            : {
-                apiKey: "AIzaSyBwTuognzi_peBtrwYSNoPeZkLhTdG8_4k",
-                authDomain: "calendar-e51f8.firebaseapp.com",
-                projectId: "calendar-e51f8",
-                storageBucket: "calendar-e51f8.firebasestorage.app",
-                messagingSenderId: "764787550903",
-                appId: "1:764787550903:web:50e0747a257be1f60e7b32",
-                measurementId: "G-ZMF965HDSH"
-            };
-
-        let app, auth, db, firebaseUser = null;
-        let backgroundWatcherInterval = null;
-        const todayJsDay = new Date().getDay();
-        const initialDayIndex = (todayJsDay >= 1 && todayJsDay <= 6) ? todayJsDay - 1 : 0;
-
         const state = {
+            uiTheme: localStorage.getItem('sh_ui_theme') || 'swiss-grid',
             isLoginMode: true,
             currentAccount: null,
             aesKey: null,
-            uiTheme: localStorage.getItem('sh_ui_theme') || 'swiss-grid', // 'bento' | 'swiss-grid' | 'swiss-split'
-            activeView: 'dashboard', // 'dashboard' | 'subjects' | 'ai' | 'vault' | 'admin'
+            deviceFingerprint: '',
+            activeView: 'dashboard',
             activeWeek: 1,
             selectedDay: initialDayIndex,
-            calNotifEnabled: localStorage.getItem('sh_cal_notif_enabled') === 'true',
-            calNotifLeadMinutes: parseInt(localStorage.getItem('sh_cal_notif_lead') || '10', 10),
-            notifiedLessonsToday: new Set(),
             selectedSubjectId: 'subj_physics',
             subjectFilter: 'all',
             inTrainerMode: false,
             trainQueue: [],
             trainIndex: 0,
             isCardFlipped: false,
+            hasUnsavedChanges: false,
             aiMessages: [],
             aiPendingFile: null,
-            hasUnsavedChanges: false,
-            deviceFingerprint: '',
+            calNotifEnabled: localStorage.getItem('sh_cal_notif_enabled') === 'true',
+            calNotifLeadMinutes: parseInt(localStorage.getItem('sh_cal_notif_lead') || '10', 10),
+            notifiedLessonsToday: new Set(),
             adminUsersCache: []
         };
-        window.state = state;
 
         const UI_THEME_META = {
-            'bento': { short: 'Bento', title: 'Bento Workspace', sub: 'Bento Workspace + Zero-Knowledge Vault' },
-            'swiss-grid': { short: 'Swiss Grid', title: 'Swiss Tactile Grid (ОС3)', sub: 'Swiss Tactile Grid • Zero-Knowledge Vault' },
-            'swiss-split': { short: 'Swiss Split', title: 'Swiss Split-Workspace (ИТ3)', sub: 'Swiss Split-Workspace • Zero-Knowledge Vault' }
+            'bento': { short: 'Bento', title: 'Bento Workspace' },
+            'swiss-grid': { short: 'Swiss Grid', title: 'Swiss Tactile Grid (ОС3)' },
+            'swiss-split': { short: 'Swiss Split', title: 'Swiss Split-Workspace (ИТ3)' }
         };
 
         window.setUiTheme = function(themeId, silent = false) {
@@ -1520,11 +1470,7 @@
             document.documentElement.setAttribute('data-ui-theme', themeId);
 
             const meta = UI_THEME_META[themeId];
-            const topName = document.getElementById('top-bar-style-name');
-            const topSub = document.getElementById('top-bar-ui-label');
             const badge = document.getElementById('ui-theme-active-badge');
-            if (topName) topName.textContent = meta.short;
-            if (topSub) topSub.textContent = `• ${meta.sub}`;
             if (badge) badge.textContent = meta.title;
 
             document.querySelectorAll('.ui-theme-choice').forEach(btn => {
@@ -1535,12 +1481,6 @@
             });
 
             if (!silent) showToast(`Интерфейс переключён: ${meta.title}`, 'success');
-        };
-
-        window.cycleUiThemeQuick = function() {
-            const order = ['swiss-grid', 'swiss-split', 'bento'];
-            const next = order[(order.indexOf(state.uiTheme) + 1) % order.length];
-            setUiTheme(next);
         };
 
         window.submitQuickSplitAi = function(e) {
@@ -1594,6 +1534,7 @@
         // ==========================================
         async function initApp() {
             setupMobilePWA();
+            detectAndApplyAdaptiveDevice();
             setUiTheme(state.uiTheme, true);
             renderAIProviderSettings();
             lucide.createIcons();
