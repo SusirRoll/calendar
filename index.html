@@ -17,7 +17,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -298,6 +298,68 @@
             background: #0e1117 !important;
             color: #f8fafc !important;
             border-color: #334155 !important;
+        }
+
+        /* Полная визуальная тема Swiss Tactile Grid из макета ОС3.
+           Все правила изолированы атрибутом data-ui-theme и не затрагивают Bento. */
+        html[data-ui-theme="swiss-grid"] body { font-family: Inter, sans-serif; }
+        html[data-ui-theme="swiss-grid"] #app-screen main { background: transparent; }
+        html[data-ui-theme="swiss-grid"] .view-section .bento-card-hover,
+        html[data-ui-theme="swiss-grid"] .view-section .rounded-2xl.border,
+        html[data-ui-theme="swiss-grid"] .view-section .rounded-3xl.border,
+        html[data-ui-theme="swiss-grid"] .view-section .rounded-\[2rem\].border {
+            border: 2px solid #020617 !important;
+            border-radius: 1rem !important;
+            box-shadow: 4px 4px 0 #020617 !important;
+        }
+        html.dark[data-ui-theme="swiss-grid"] .view-section .bento-card-hover,
+        html.dark[data-ui-theme="swiss-grid"] .view-section .rounded-2xl.border,
+        html.dark[data-ui-theme="swiss-grid"] .view-section .rounded-3xl.border,
+        html.dark[data-ui-theme="swiss-grid"] .view-section .rounded-\[2rem\].border {
+            border-color: #475569 !important;
+            box-shadow: 4px 4px 0 #334155 !important;
+        }
+        html[data-ui-theme="swiss-grid"] .view-section button:not(.subj-filter-chip):not(.dock-btn) {
+            border-radius: .7rem;
+        }
+        html[data-ui-theme="swiss-grid"] .view-section input,
+        html[data-ui-theme="swiss-grid"] .view-section textarea,
+        html[data-ui-theme="swiss-grid"] .view-section select {
+            border-radius: .7rem !important;
+            border-width: 2px !important;
+            border-color: #cbd5e1 !important;
+        }
+        html.dark[data-ui-theme="swiss-grid"] .view-section input,
+        html.dark[data-ui-theme="swiss-grid"] .view-section textarea,
+        html.dark[data-ui-theme="swiss-grid"] .view-section select {
+            border-color: #475569 !important;
+        }
+        html[data-ui-theme="swiss-grid"] .mob-dock .dock-btn.bg-indigo-600 {
+            background: #ffd60a !important;
+            color: #020617 !important;
+            border: 2px solid #020617 !important;
+            border-radius: .65rem !important;
+            box-shadow: 3px 3px 0 #020617 !important;
+        }
+        html[data-ui-theme="swiss-grid"] .mob-dock .dock-btn:not(.bg-indigo-600) {
+            color: #475569 !important;
+            border-radius: .65rem !important;
+        }
+        html.dark[data-ui-theme="swiss-grid"] .mob-dock .dock-btn:not(.bg-indigo-600) { color: #cbd5e1 !important; }
+        html[data-ui-theme="swiss-grid"] .ui-theme-choice[data-ui-choice="swiss-grid"] {
+            border-color: #020617 !important;
+            background: #fff7cc !important;
+            box-shadow: 3px 3px 0 #020617 !important;
+        }
+        html.dark[data-ui-theme="swiss-grid"] .ui-theme-choice[data-ui-choice="swiss-grid"] {
+            background: #332b0c !important;
+            border-color: #facc15 !important;
+            box-shadow: 3px 3px 0 #475569 !important;
+        }
+        html[data-ui-theme="swiss-grid"] .sw-top-nav:focus-visible,
+        html[data-ui-theme="swiss-grid"] button:focus-visible {
+            outline: 3px solid #ff4d00 !important;
+            outline-offset: 3px;
         }
     </style>
 </head>
