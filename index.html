@@ -17,7 +17,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -298,68 +298,6 @@
             background: #0e1117 !important;
             color: #f8fafc !important;
             border-color: #334155 !important;
-        }
-
-        /* Полная визуальная тема Swiss Tactile Grid из макета ОС3.
-           Все правила изолированы атрибутом data-ui-theme и не затрагивают Bento. */
-        html[data-ui-theme="swiss-grid"] body { font-family: Inter, sans-serif; }
-        html[data-ui-theme="swiss-grid"] #app-screen main { background: transparent; }
-        html[data-ui-theme="swiss-grid"] .view-section .bento-card-hover,
-        html[data-ui-theme="swiss-grid"] .view-section .rounded-2xl.border,
-        html[data-ui-theme="swiss-grid"] .view-section .rounded-3xl.border,
-        html[data-ui-theme="swiss-grid"] .view-section .rounded-\[2rem\].border {
-            border: 2px solid #020617 !important;
-            border-radius: 1rem !important;
-            box-shadow: 4px 4px 0 #020617 !important;
-        }
-        html.dark[data-ui-theme="swiss-grid"] .view-section .bento-card-hover,
-        html.dark[data-ui-theme="swiss-grid"] .view-section .rounded-2xl.border,
-        html.dark[data-ui-theme="swiss-grid"] .view-section .rounded-3xl.border,
-        html.dark[data-ui-theme="swiss-grid"] .view-section .rounded-\[2rem\].border {
-            border-color: #475569 !important;
-            box-shadow: 4px 4px 0 #334155 !important;
-        }
-        html[data-ui-theme="swiss-grid"] .view-section button:not(.subj-filter-chip):not(.dock-btn) {
-            border-radius: .7rem;
-        }
-        html[data-ui-theme="swiss-grid"] .view-section input,
-        html[data-ui-theme="swiss-grid"] .view-section textarea,
-        html[data-ui-theme="swiss-grid"] .view-section select {
-            border-radius: .7rem !important;
-            border-width: 2px !important;
-            border-color: #cbd5e1 !important;
-        }
-        html.dark[data-ui-theme="swiss-grid"] .view-section input,
-        html.dark[data-ui-theme="swiss-grid"] .view-section textarea,
-        html.dark[data-ui-theme="swiss-grid"] .view-section select {
-            border-color: #475569 !important;
-        }
-        html[data-ui-theme="swiss-grid"] .mob-dock .dock-btn.bg-indigo-600 {
-            background: #ffd60a !important;
-            color: #020617 !important;
-            border: 2px solid #020617 !important;
-            border-radius: .65rem !important;
-            box-shadow: 3px 3px 0 #020617 !important;
-        }
-        html[data-ui-theme="swiss-grid"] .mob-dock .dock-btn:not(.bg-indigo-600) {
-            color: #475569 !important;
-            border-radius: .65rem !important;
-        }
-        html.dark[data-ui-theme="swiss-grid"] .mob-dock .dock-btn:not(.bg-indigo-600) { color: #cbd5e1 !important; }
-        html[data-ui-theme="swiss-grid"] .ui-theme-choice[data-ui-choice="swiss-grid"] {
-            border-color: #020617 !important;
-            background: #fff7cc !important;
-            box-shadow: 3px 3px 0 #020617 !important;
-        }
-        html.dark[data-ui-theme="swiss-grid"] .ui-theme-choice[data-ui-choice="swiss-grid"] {
-            background: #332b0c !important;
-            border-color: #facc15 !important;
-            box-shadow: 3px 3px 0 #475569 !important;
-        }
-        html[data-ui-theme="swiss-grid"] .sw-top-nav:focus-visible,
-        html[data-ui-theme="swiss-grid"] button:focus-visible {
-            outline: 3px solid #ff4d00 !important;
-            outline-offset: 3px;
         }
     </style>
 </head>
@@ -1380,79 +1318,70 @@
         // ==========================================
         // 2. КРИПТОГРАФИЧЕСКАЯ ЗАЩИТА (PBKDF2 + AES-GCM)
         // ==========================================
-        const PBKDF2_ITERATIONS = 100000;
-
-        function arrayBufferToBase64(buffer) {
-            const bytes = new Uint8Array(buffer);
+        function bufToBase64(buf) {
+            const bytes = new Uint8Array(buf);
+            const chunkSize = 0x8000;
             let binary = '';
-            for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+            for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+                binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+            }
             return btoa(binary);
         }
 
-        function base64ToUint8Array(base64) {
-            const binary = atob(base64);
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-            return bytes;
+        function base64ToBuf(b64) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return bytes.buffer;
         }
 
         function generateRandomSalt() {
             const arr = new Uint8Array(16);
             crypto.getRandomValues(arr);
-            return arrayBufferToBase64(arr.buffer);
-        }
-
-        async function deriveUserSecrets(password, saltB64) {
-            const enc = new TextEncoder();
-            const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
-            const derivedBits = await crypto.subtle.deriveBits({
-                name: 'PBKDF2',
-                salt: base64ToUint8Array(saltB64),
-                iterations: PBKDF2_ITERATIONS,
-                hash: 'SHA-256'
-            }, keyMaterial, 512);
-
-            const fullBytes = new Uint8Array(derivedBits);
-            const authBytes = fullBytes.slice(0, 32);
-            const vaultKeyBytes = fullBytes.slice(32, 64);
-
-            const aesKey = await crypto.subtle.importKey('raw', vaultKeyBytes, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
-            const rawExported = await crypto.subtle.exportKey('raw', aesKey);
-
-            return {
-                authHash: arrayBufferToBase64(authBytes.buffer),
-                aesKey,
-                aesKeyB64: arrayBufferToBase64(rawExported)
-            };
-        }
-
-        async function importAesKeyFromB64(aesKeyB64) {
-            return await crypto.subtle.importKey('raw', base64ToUint8Array(aesKeyB64), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-        }
-
-        async function encryptPayload(dataObj, aesKey) {
-            const iv = crypto.getRandomValues(new Uint8Array(12));
-            const encoded = new TextEncoder().encode(JSON.stringify(dataObj));
-            const cipherBuffer = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, encoded);
-            return { iv: arrayBufferToBase64(iv.buffer), cipherText: arrayBufferToBase64(cipherBuffer) };
-        }
-
-        async function decryptPayload(encryptedObj, aesKey) {
-            const iv = base64ToUint8Array(encryptedObj.iv);
-            const cipherBytes = base64ToUint8Array(encryptedObj.cipherText);
-            const decryptedBuffer = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipherBytes);
-            return JSON.parse(new TextDecoder().decode(decryptedBuffer));
+            return bufToBase64(arr);
         }
 
         async function generateDeviceFingerprint() {
-            let deviceSecret = localStorage.getItem('sh_device_secret');
-            if (!deviceSecret) {
-                deviceSecret = generateRandomSalt() + '_' + generateRandomSalt();
-                localStorage.setItem('sh_device_secret', deviceSecret);
-            }
-            const raw = [deviceSecret, navigator.platform || '', navigator.language || '', Intl.DateTimeFormat().resolvedOptions().timeZone || ''].join('|');
-            const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
-            return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+            const raw = [navigator.userAgent, navigator.language, screen.width + 'x' + screen.height].join('|');
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+            const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            return 'sh_dev_' + hex.substring(0, 24);
+        }
+
+        async function deriveUserSecrets(password, saltBase64) {
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), { name: 'PBKDF2' }, false, ['deriveBits', 'deriveKey']);
+            const saltBuf = base64ToBuf(saltBase64);
+            const authBits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBuf, iterations: 100000, hash: 'SHA-256' }, keyMaterial, 256);
+            const authHash = bufToBase64(authBits);
+            const aesKey = await crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt: enc.encode(saltBase64 + '_aes_vault'), iterations: 100000, hash: 'SHA-256' },
+                keyMaterial,
+                { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']
+            );
+            const rawAesKey = await crypto.subtle.exportKey('raw', aesKey);
+            return { authHash, aesKey, aesKeyB64: bufToBase64(rawAesKey) };
+        }
+
+        async function importAesKeyFromB64(aesKeyB64) {
+            return crypto.subtle.importKey('raw', base64ToBuf(aesKeyB64), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+        }
+
+        async function encryptPayload(obj, aesKey) {
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const encoded = new TextEncoder().encode(JSON.stringify(obj));
+            const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, encoded);
+            return JSON.stringify({ v: 2, iv: bufToBase64(iv), ct: bufToBase64(cipherBuf) });
+        }
+
+        async function decryptPayload(encryptedValue, aesKey) {
+            // Совместимость с форматом зашифрованного хранилища старой рабочей версии.
+            const parsed = typeof encryptedValue === 'string' ? JSON.parse(encryptedValue) : encryptedValue;
+            if (!parsed || !parsed.iv || !(parsed.ct || parsed.cipherText)) return parsed;
+            const iv = new Uint8Array(base64ToBuf(parsed.iv));
+            const cipher = base64ToBuf(parsed.ct || parsed.cipherText);
+            const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipher);
+            return JSON.parse(new TextDecoder().decode(plain));
         }
 
         // ==========================================
@@ -1472,12 +1401,22 @@
                 return null;
             }
         }
-        let firebaseConfig = readFirebaseConfig();
+        const legacyFirebaseConfig = {
+            apiKey: "AIzaSyBwTuognzi_peBtrwYSNoPeZkLhTdG8_4k",
+            authDomain: "calendar-e51f8.firebaseapp.com",
+            projectId: "calendar-e51f8",
+            storageBucket: "calendar-e51f8.firebasestorage.app",
+            messagingSenderId: "764787550903",
+            appId: "1:764787550903:web:50e0747a257be1f60e7b32",
+            measurementId: "G-ZMF965HDSH"
+        };
+        let firebaseConfig = readFirebaseConfig() || legacyFirebaseConfig;
         const isFirebaseConfigValid = config => Boolean(
             config && config.apiKey && config.authDomain && config.projectId && config.appId &&
             !String(config.apiKey).includes('Placeholder')
         );
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'studhub-app-v2';
+        // Сохраняем прежний namespace Firestore, чтобы видеть существующие аккаунты и данные.
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'studhub-ai-secure-v2';
 
         let app = null, auth = null, db = null, firebaseUser = null;
         let backgroundWatcherInterval = null;
